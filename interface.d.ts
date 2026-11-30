@@ -3167,3 +3167,37 @@ export interface UserBatchUnionVipinfoV1Params extends CommonParams {
   clienttoken?: string;
 }
 export declare function user_batch_union_vipinfo_v1(params: UserBatchUnionVipinfoV1Params): Promise<ApiResponse>;
+
+/**
+ * 概念版「我的 → 听歌排行」（v3 /get_list，周榜或累计总榜，需登录）
+ * @route /youth/listen/rank
+ */
+export interface YouthListenRankParams extends CommonParams {
+  /** 榜单类型：0=最近一周榜（默认），1=累计总榜 */
+  type?: 0 | 1;
+  /** 用户 ID（默认取 cookie.userid） */
+  userid?: string;
+  /** 登录令牌（默认取 cookie.token） */
+  token?: string;
+  /** 设备 mid（默认取 cookie.KUGOU_API_MID / cookie.mid） */
+  mid?: string;
+  /** 设备指纹（默认取 cookie.dfid） */
+  dfid?: string;
+}
+export declare function youth_listen_rank(params: YouthListenRankParams): Promise<ApiResponse>;
+
+/**
+ * 概念版「我的 → 听歌排行」听歌总数与封面（v3 /get_listen_total，需登录）
+ * @route /youth/listen/rank/total
+ */
+export interface YouthListenRankTotalParams extends CommonParams {
+  /** 用户 ID（默认取 cookie.userid） */
+  userid?: string;
+  /** 登录令牌（默认取 cookie.token） */
+  token?: string;
+  /** 设备 mid（默认取 cookie.KUGOU_API_MID / cookie.mid） */
+  mid?: string;
+  /** 设备指纹（默认取 cookie.dfid） */
+  dfid?: string;
+}
+export declare function youth_listen_rank_total(params: YouthListenRankTotalParams): Promise<ApiResponse>;
