@@ -3201,3 +3201,51 @@ export interface YouthListenRankTotalParams extends CommonParams {
   dfid?: string;
 }
 export declare function youth_listen_rank_total(params: YouthListenRankTotalParams): Promise<ApiResponse>;
+
+/**
+ * 概念版听歌历史云同步上传（gateway /playhistory/youth/v1/upload_songs，需登录）
+ * @route /youth/playhistory/upload
+ */
+export interface YouthPlayhistoryUploadParams extends CommonParams {
+  /** 批量上传记录（数字按 mxid 处理；对象可含 mxid/ot/pc/op），单批上限 100，超过自动分批 */
+  songs?: Array<number | { mxid: number | string; ot?: number | string; pc?: number | string; op?: 0 | 1 }>;
+  /** 单条上传的 mxid（与 songs 二选一，兼容旧版 /playhistory/upload 用法） */
+  mxid?: number | string;
+  /** 操作时间（秒级，默认当前时间） */
+  ot?: number | string;
+  /** 播放次数（默认 1） */
+  pc?: number | string;
+  /** 操作类型：1=新增（默认），0=删除 */
+  op?: 0 | 1;
+  /** 设备类型：1=概念版手机端（默认） */
+  type?: number;
+  /** 用户 ID（默认取 cookie.userid） */
+  userid?: string;
+  /** 登录令牌（默认取 cookie.token） */
+  token?: string;
+  /** 设备 mid（默认取 cookie.KUGOU_API_MID / cookie.mid） */
+  mid?: string;
+  /** 设备指纹（默认取 cookie.dfid） */
+  dfid?: string;
+}
+export declare function youth_playhistory_upload(params: YouthPlayhistoryUploadParams): Promise<ApiResponse>;
+
+/**
+ * 概念版听歌历史云同步拉取（gateway /playhistory/youth/v1/get_songs，需登录）
+ * @route /youth/playhistory/get
+ */
+export interface YouthPlayhistoryGetParams extends CommonParams {
+  /** 上次同步断点（形如 ot:ot2:mxid），首次可留空 */
+  bp?: string;
+  /** 设备类型：1=概念版手机端（默认） */
+  type?: number;
+  /** 用户 ID（默认取 cookie.userid） */
+  userid?: string;
+  /** 登录令牌（默认取 cookie.token） */
+  token?: string;
+  /** 设备 mid（默认取 cookie.KUGOU_API_MID / cookie.mid） */
+  mid?: string;
+  /** 设备指纹（默认取 cookie.dfid） */
+  dfid?: string;
+}
+export declare function youth_playhistory_get(params: YouthPlayhistoryGetParams): Promise<ApiResponse>;
