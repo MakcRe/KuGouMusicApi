@@ -206,8 +206,12 @@
 177. [`概念版听歌等级榜（含听歌经验倍率）`](#概念版听歌等级榜含听歌经验倍率)
 178. [`概念版会员结构查询（v1，含成长值）`](#概念版会员结构查询v1含成长值)
 179. [`概念版会员体系与听歌经验倍率速查`](#概念版会员体系与听歌经验倍率速查)
-177. [`概念实验室`](#概念实验室)
-178. [`长音频推荐（概念版发现页）`](#长音频推荐概念版发现页)
+180. [`概念实验室`](#概念实验室)
+181. [`长音频推荐（概念版发现页）`](#长音频推荐概念版发现页)
+182. [`概念版听歌排行（周榜/总榜）`](#概念版听歌排行周榜总榜)
+183. [`概念版听歌排行总数与封面`](#概念版听歌排行总数与封面)
+184. [`概念版听歌历史云同步上传`](#概念版听歌历史云同步上传)
+185. [`概念版听歌历史云同步拉取`](#概念版听歌历史云同步拉取)
 
 ### 安装
 
@@ -315,6 +319,8 @@ $ set HOST=127.0.0.1 && npm run dev
 !> 文档可能会有缓存 , 如果文档版本和 github 上的版本不一致,请清除缓存再查看
 
 #### 更新记录
+
+26-11-30：新增 `概念版听歌排行（周榜/总榜）`、`概念版听歌排行总数与封面`、`概念版听歌历史云同步上传`、`概念版听歌历史云同步拉取` 接口（上传/拉取基于 App `HistoryCloudUploadSongsProtocol` / `HistoryFetchProtocol` 抓包还原，已真实上游验证；与旧 `/playhistory/upload` / `/user/history` 并存）
 
 26-11-29：`概念版听歌等级榜（含听歌经验倍率）` 支持本地构造请求体（还原 H5 页脚本加密），仅需登录态即可调用，无需客户端密文；新增 `rank_type` / `page` / `page_size` 参数，旧密文透传用法保留兼容
 
@@ -4244,6 +4250,84 @@ curl -X POST http://127.0.0.1:3000/video/barrage/send \
 **接口地址：** `/user/batch/union/vipinfo/v1`
 
 **调用例子：** `/user/batch/union/vipinfo/v1?useridlist=123456789,987654321`
+
+### 概念版听歌排行（周榜/总榜）
+
+说明：概念版 App「我的 → 听歌排行」页的榜单数据（抓包协议 `RecentPlayRankProtocol`，`listenservice.kugou.com/v3/get_list`）。与旧的 `/user/listen`（v2 协议）相互独立，两者可并存使用。需登录；userid 必须与 token 所属账号一致，否则上游返回空榜/错误。
+
+**可选参数：**
+
+`type`：`0` 为最近一周榜（默认），`1` 为累计总榜。页面加载会同时请求两种类型。
+
+`userid` / `token`：默认取 cookie；也可单独传入。
+
+`mid` / `dfid`：设备标识，默认取 cookie，可不传。
+
+响应要点：`data.lists[]` 为歌曲列表（含 `listen_count` 听歌次数与歌曲元数据），`data.total_week` / `data.total_history` 分别为周榜与累计榜的歌曲数，`data.listen_total` 为总听歌次数。
+
+**接口地址：** `/youth/listen/rank`
+
+**调用例子：** `/youth/listen/rank?cookie=token%3Dxxx%3Buserid%3D123&type=1`
+
+### 概念版听歌排行总数与封面
+
+说明：概念版「我的 → 听歌排行」页的听歌总数与顶部三张封面（`listenservice.kugou.com/v3/get_listen_total`）。与 `/youth/listen/rank` 使用同一套协议，需登录。
+
+响应：`data.listen_total` 为累计听歌次数，`data.cover` 为逗号分隔的三张封面 URL。
+
+**接口地址：** `/youth/listen/rank/total`
+
+**调用例子：** `/youth/listen/rank/total?cookie=token%3Dxxx%3Buserid%3D123`
+
+### 概念版听歌历史云同步上传
+
+说明：概念版 App「听歌历史 → 云端同步」的上传接口（`HistoryCloudUploadSongsProtocol`，`gateway.kugou.com/playhistory/youth/v1/upload_songs`）。与旧版 `/playhistory/upload`（`playhistory/v1/upload_songs`）走不同网关与协议，两者可并存使用。需登录；userid 必须与 token 所属账号一致。
+
+请求体为 `{songs:[{mxid,ot,pc,op}],userid,token,type}`，query 使用概念版固定盐签名（与 `/youth/listen/rank` 同款）。`songs` 超过 100 条时自动按客户端行为分批串行发送，响应合并 `uploaded_mix_ids` / `upload_result`。
+
+**必选参数（二选一）：**
+
+`songs`：批量记录数组，元素可为 mxid 数字或 `{mxid,ot,pc,op}` 对象（`ot` 秒级，`pc` 播放次数，`op` 1=新增/0=删除）。
+
+`mxid`：单条记录的专辑音乐 id（MixSongID），兼容旧版 `/playhistory/upload` 用法。
+
+**可选参数：**
+
+`ot` / `pc` / `op`：单条用法的默认值（默认当前秒级时间 / 1 / 1）。
+
+`type`：设备类型，默认 `1`（概念版手机端）。
+
+`userid` / `token`：默认取 cookie。
+
+`mid` / `dfid`：设备标识，默认取 cookie，可不传。
+
+响应要点：`data.bp` 为下次同步断点，`data.uploaded_mix_ids` 为已上传的 mxid，`data.upload_result` 为逐条结果。
+
+**接口地址：** `/youth/playhistory/upload`
+
+**调用例子：** `/youth/playhistory/upload?cookie=token%3Dxxx%3Buserid%3D123&mxid=32155307&pc=1`
+
+### 概念版听歌历史云同步拉取
+
+说明：概念版 App「听歌历史 → 云端同步」的拉取接口（`HistoryFetchProtocol`，`gateway.kugou.com/playhistory/youth/v1/get_songs`）。与旧版 `/user/history`（`playhistory/v1/get_songs`）走不同网关与不同协议，和 `/youth/playhistory/upload` 组成完整双向同步。需登录；userid 必须与 token 所属账号一致。
+
+query 使用概念版固定盐签名（与 `/youth/listen/rank` 同款，body 为空串）：`appid=3116` / `clientver=11621` / `type=1` / `uuid=-` / `userid` / `token` / `bp` / `dfid` / `mid`。
+
+**可选参数：**
+
+`bp`：上次同步断点（形如 `ot:ot2:mxid`），首次可留空；传入上传接口返回的 `data.bp` 可拉取增量记录。
+
+`type`：设备类型，默认 `1`（概念版手机端）。
+
+`userid` / `token`：默认取 cookie。
+
+`mid` / `dfid`：设备标识，默认取 cookie，可不传。
+
+响应要点：`data.bp` 为下次同步断点，`data.has_more` 表示是否还有更多，`data.songs[]` 为云端记录（`mxid` / `ot` / `pc` / `op`，含歌曲元数据 `info`）。
+
+**接口地址：** `/youth/playhistory/get`
+
+**调用例子：** `/youth/playhistory/get?cookie=token%3Dxxx%3Buserid%3D123` 或 `/youth/playhistory/get?cookie=token%3Dxxx%3Buserid%3D123&bp=1700000000%3A1699999999%3A12345678`
 
 ### 概念版会员体系与听歌经验倍率速查
 
