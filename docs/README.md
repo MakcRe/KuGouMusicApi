@@ -212,6 +212,7 @@
 183. [`概念版听歌排行总数与封面`](#概念版听歌排行总数与封面)
 184. [`概念版听歌历史云同步上传`](#概念版听歌历史云同步上传)
 185. [`概念版听歌历史云同步拉取`](#概念版听歌历史云同步拉取)
+186. [`概念新歌速递`](#概念新歌速递)
 
 ### 安装
 
@@ -2723,11 +2724,30 @@ fields: 支持多个，每个以逗号分隔，支持的值有：mkv,tags,h264,h
 
 ### 新歌速递
 
-说明：调用此接口，可以获取新歌速递
+说明：调用此接口，可以获取新歌速递（5 个分类 Tab）
+
+**可选参数：**
+
+- `tab`：分类 Tab，`all`=全部（默认）、`chinese`=华语、`eu`=欧美、`korea`=韩国、`japan`=日本；也支持中文值
+- `type`：直接指定 rank_id（兼容旧参数），全部=0、华语=21608、欧美=28、韩国=24045、日本=24047
+- `page`：页码，默认 1
+- `pagesize`：每页条数，默认 100
+- `area_code`：地区码，默认 1
+- `userid`：用户 ID，默认取 cookie.userid
 
 **接口地址：** `/top/song`
 
-**调用例子：** `/top/song`
+**调用例子：**
+
+- `/top/song`（默认全部）
+- `/top/song?tab=japan&page=1&pagesize=100`
+- `/top/song?type=21608`（华语，兼容旧调用）
+
+**注意事项：**
+
+- `total` 为该 Tab 当前总条数，会随新歌上架每日变化；各 Tab 返回条数通常不同（如韩国/日本可能不足 100）。
+- `page=0` 会被服务端归一为第 1 页。
+- `page * pagesize > total` 时，上游返回的 `data` 是**空对象 `{}` 而非空数组 `[]`**，且 `error_code` 仍为 `0`。调用方需先判断 `Array.isArray(body.data)` 再遍历，否则会抛异常。
 
 ### 场景音乐列表
 
@@ -4372,6 +4392,41 @@ v1 端点专属：`svip_level` / `svip_score`（概念版成长等级/积分，�
 规律：付费 > 免费；年费 > 月费；豪华/超级 > 普通。月卡超级 VIP 与年费普通 VIP 同档（2×），只有年费豪华/超级 VIP 才到 2.5×。免费概念版 VIP 仅提供会员功能体验，**不加速**听歌值入账。
 
 倍率只作用于听歌值（`point`）获取，播放时长（`duration`）独立统计。本体系与 `/user/grade/info`（主站听歌等级）相互独立。
+
+### 概念新歌速递
+
+说明：获取「概念新歌速递」个性化推荐流（index_v3，无 Tab、无 `page/pagesize`，每批 50 条）
+
+**可选参数：**
+
+- `refresh_type`：0=自动刷新，1=手动/常规刷新，默认 1
+- `since_id`：续拉锚点，默认 0。可传上一批第一首歌曲的 songid，也可直接传上一批响应的 `data.session`（纯数字时间戳），服务端均接受
+- `session`：上一批响应里的 `data.session`
+- `user_type`：冷启动标记，默认 0
+- `has_cache`：客户端是否有本地缓存，默认 0
+- `need_subscribed`：首屏/自动刷新为 1，续拉为 0，默认 1
+- `language_ids`：语言/品类筛选
+- `tag_ids`：风格标签筛选（本页客户端不传）
+- `area_code`：地区码，默认 1
+- `history`：去重历史数组或 JSON 字符串
+- `userid` / `token`：登录态，默认取 cookie
+- `dfid` / `mid` / `device_id` / `qimei36`：设备标识，可省略
+
+**接口地址：** `/newsong/recommend`
+
+**调用例子：**
+
+- `/newsong/recommend`
+- `/newsong/recommend?refresh_type=1&since_id=0`
+- `/newsong/recommend?session=xxx&language_ids=1`
+
+**续拉与去重：**
+
+- 本接口没有 `page`，续拉就是「再请求一次」并带上 `since_id`（或 `session`）。以 `since_id=<上一批 session>` 连续续拉，每批 50 条且批次间无重复。
+- `history` 去重历史会真实生效：在 body 中传入 `[{ "t": "p", "h": ["<hash>"], "i": [<要排除的 songid>] }]`，被指定的歌曲不会出现在本批结果中。
+- 即使调用方自行去重，也建议按 `album_audio_id`（`mixId`）而非歌名去重，避免同名不同版本被误合并。
+
+> 该接口与 `/top/song`（5 Tab「新歌速递」，KMR）不是同一个接口：本接口无 Tab、无分页，每次返回一批新的推荐流。
 
 ## License
 
