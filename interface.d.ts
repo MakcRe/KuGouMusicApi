@@ -3239,6 +3239,46 @@ export interface AiFreeCopywritingParams extends CommonParams {}
 export declare function ai_free_copywriting(params?: AiFreeCopywritingParams): Promise<ApiResponse>;
 
 /**
+ * AI 免费听场景取歌（concepts/v1/scene/concept_scene_song）
+ * @route /ai/free/scene/song
+ */
+export interface AiFreeSceneSongParams extends CommonParams {
+  /** 场景标签 ID，取自 /ai/free/scene 返回的 tagid（不是 scene_id）；必填，正整数 */
+  tagid: number | string;
+  /** 本次请求数量，默认 5（协议默认值；客户端进场景首次请求 6）；没有 page，data.is_end 为 1 表示已无更多 */
+  pagesize?: number;
+}
+export declare function ai_free_scene_song(params: AiFreeSceneSongParams): Promise<ApiResponse>;
+
+/**
+ * AI 免费听红心Radio / 小众Radio 取歌（persnfm.service/v2/personal_recommend，需登录才是个性化结果）
+ * @route /ai/free/radio/song
+ */
+export interface AiFreeRadioSongParams extends CommonParams {
+  /** normal = 红心Radio（默认），small = 小众Radio */
+  mode?: 'normal' | 'small';
+  /** login = 取首批歌曲（默认），play = 切歌时上报并按本地剩余数补歌 */
+  action?: 'login' | 'play';
+  /** 本地剩余未播放数，默认 0；action=play 时服务端据此决定是否补歌（实测剩余 4 补 5 首，5 与 8 不补） */
+  remain_songcnt?: number;
+  /** action=play 时上一首的 hash（内部转小写后上送） */
+  hash?: string;
+  /** action=play 时上一首的 songid */
+  songid?: string | number;
+  /** action=play 时上一首的播放秒数 */
+  playtime?: number;
+  /** 为真时上送 is_overplay=1，否则不上送该字段 */
+  is_overplay?: boolean;
+  /** 上一批响应的 data.cur_mark */
+  cur_mark?: string;
+  /** VIP 类型，默认取 cookie.vip_type */
+  vipType?: number;
+  /** 歌曲池 ID，默认 0 */
+  song_pool_id?: number;
+}
+export declare function ai_free_radio_song(params?: AiFreeRadioSongParams): Promise<ApiResponse>;
+
+/**
  * AI 免费听推荐歌曲（旧路由，兼容保留）
  * @route /ai/recommend/song
  * @deprecated 使用 `/ai/free/recommend`（同一上游接口，默认分页对齐客户端）
