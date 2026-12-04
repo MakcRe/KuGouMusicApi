@@ -2342,52 +2342,53 @@ black_singer：屏蔽歌手, cancel_black_singer：取消屏蔽, update_recommen
 
 `remain_songcnt`: 剩余未播放歌曲数, 默认为 0，大于 4 不返回推荐歌曲，建议
 
-**App 端同步态/会员字段（可选，仅在传入时上报）：**
+**App 端同步态/会员字段（可选；u_info、vip_type 可自动生成）：**
 
 `playlist_ver`: 播放列表协议版本，App 端固定为 2
 
 `mark_list`: 推荐标记串，首次拉取传空字符串，后续回传上一响应 data.mark_list
 
-`hash_like_list`: 本次会话已红心歌曲的 hash 列表，App 端以 `-` 连接，也可传数组自动拼接
+`hash_like_list`: 本次会话已红心歌曲的 hash 列表，App 端以 `-` 连接，也可传数组自动拼接（空数组会以空串上报）
 
 `new_sync_point`: 上一次响应 data.sync_point，仅在 action=login 且大于 0 时上报
 
 `client_playlist`: 客户端当前播放队列快照（JSON 数组），查询串可传 JSON 字符串，JSON 请求体可直接传数组，空数组不上报
 
-`fix_playlist` / `recommend_source` / `black_singerid`: App 端同步字段，分别传对应 JSON 数组
+`fix_playlist` / `recommend_source` / `black_singerid`: App 端同步字段，分别传对应 JSON 数组；非数组值会被忽略（空数组仍会上报）
 
 `is_channel`: 是否电台频道场景，1 为是
 
-`active_swtich`: 被动推荐动作开关，on/off（注意字段名拼写为 swtich）
+`active_swtich`: 被动推荐动作开关，on/off（注意字段名拼写为 swtich；也接受 active_switch 别名）
 
-`recommend_source_locked`: 推荐来源是否锁定，App 端为字符串 0/1，默认 0
+`recommend_source_locked`: 推荐来源是否锁定，App 端为字符串 0/1，默认 0，按传入类型原样上报
 
-`callerid`: 调用方标识，App 端为字符串 0/1，默认 0
+`callerid`: 调用方标识，App 端为字符串 0/1，默认 0，按传入类型原样上报
 
-`vip_flags`: 会员状态位，bit0=音乐包会员，bit1=超级 VIP
+`vip_flags`: 会员状态位，bit0=音乐包会员，bit1=超级 VIP；非数字值会被忽略
 
-`u_info`: App 端由 token 经 AES-256-CBC/PKCS7 加密后转 hex；未显式传入且存在 token 时自动生成
+`u_info`: App 端由 token 经 AES-256-CBC/PKCS7 加密（明文为 `{"token":"..."}`）后转 hex；**仅在 `platform=android` 且存在 token 时自动生成**，显式传入优先（空串视为未传）
 
 `uuid`: 设备 uuid，原样透传
 
-`m_type`: 音乐包类型，默认 1；App 非会员为 0
+`m_type`: 音乐包类型，默认 1；App 非会员为 0；非数字值会回退到默认值
 
-`vip_type`: VIP 类型，默认取 cookie 的 vip_type
+`vip_type`: VIP 类型，显式传入优先；未传时取 cookie 的 vip_type
 
-`area_code`: 地区码，默认 1
+`area_code`: 地区码，默认 1，按传入类型原样上报
 
 **接口地址：** `/personal/fm`
 
 **调用例子：** `/personal/fm`
 
-**App 首次拉取示例：** `/personal/fm?action=login&platform=android&m_type=0&song_pool_id=0&playlist_ver=2&active_swtich=on`
+**App 首次拉取示例（显式传 platform=android 才会自动生成 u_info）：** `/personal/fm?action=login&platform=android&m_type=0&song_pool_id=0&playlist_ver=2&active_swtich=on&timestamp=1691256061923`
 
-**App 同步播放队列示例（POST JSON）：**
+**App 同步播放队列示例（POST JSON，POST 同样需要用 URL 上的 timestamp 绕过 2 分钟缓存）：**
 
 ```bash
-curl -X POST "http://127.0.0.1:3000/personal/fm" \
+curl -X POST "http://127.0.0.1:3000/personal/fm?timestamp=1691256061923" \
   -H "Content-Type: application/json" \
-  -d '{"cookie":"token=xxx;userid=xxx","action":"login","platform":"android","m_type":0,"song_pool_id":0,"new_sync_point":123456789,"playlist_ver":2,"active_swtich":"on","client_playlist":[{"A":1,"T":466,"C":1,"f":32,"h":"XXX","m":123,"s":0}]}'
+  -H "Cookie: token=xxx;userid=xxx" \
+  -d '{"action":"login","platform":"android","m_type":0,"song_pool_id":0,"new_sync_point":123456789,"playlist_ver":2,"active_swtich":"on","client_playlist":[{"A":1,"T":466,"C":1,"f":32,"h":"XXX","m":123,"s":0}]}'
 ```
 
 ### banner

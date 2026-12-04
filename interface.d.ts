@@ -958,11 +958,11 @@ export interface PersonalFmParams extends CommonParams {
   is_overplay?: boolean | string;
   /** 剩余未播放歌曲数，默认 0，大于 4 不返回推荐歌曲（建议传入） */
   remain_songcnt?: number;
-  /** 客户端平台标识，默认 ios */
-  platform?: 'android' | 'ios' | string;
+  /** 客户端平台标识，默认 ios；传 android 时才会自动生成 u_info */
+  platform?: Platform;
   /** 设备 UUID，原样透传 */
   uuid?: string;
-  /** 播放列表协议版本，App 端固定为 2 */
+  /** 播放列表协议版本，App 端固定为 2；非数字值会被忽略 */
   playlist_ver?: number;
   /** 推荐标记串，首次拉取传空串，后续回传上一响应 data.mark_list */
   mark_list?: string;
@@ -974,21 +974,23 @@ export interface PersonalFmParams extends CommonParams {
   client_playlist?: unknown[] | string;
   /** 电台频道场景，1 为是 */
   is_channel?: number | string;
-  /** 被动推荐动作开关（注意字段名拼写为 swtich） */
+  /** 被动推荐动作开关（注意字段名拼写为 swtich；也接受 active_switch 别名） */
   active_swtich?: 'on' | 'off' | string;
-  /** 推荐来源是否锁定，App 端为字符串 0/1，默认 0 */
+  /** active_swtich 的兼容别名，二者等价 */
+  active_switch?: 'on' | 'off' | string;
+  /** 推荐来源是否锁定，App 端为字符串 0/1，默认 0；按传入类型原样上报 */
   recommend_source_locked?: string | number;
-  /** 调用方标识，App 端为字符串 0/1，默认 0 */
+  /** 调用方标识，App 端为字符串 0/1，默认 0；按传入类型原样上报 */
   callerid?: string | number;
-  /** 会员状态位：bit0=音乐包会员，bit1=超级 VIP */
+  /** 会员状态位：bit0=音乐包会员，bit1=超级 VIP；非数字值会被忽略 */
   vip_flags?: number | string;
-  /** App 端由 token 经 AES-256-CBC/PKCS7 加密后转 hex；未显式传入且存在 token 时自动生成 */
+  /** App 端由 token 经 AES-256-CBC/PKCS7 加密后转 hex；仅 platform=android 且存在 token 时自动生成，显式传入优先（空串视为未传） */
   u_info?: string;
-  /** 音乐包类型，默认 1；App 非会员为 0 */
+  /** 音乐包类型，默认 1；App 非会员为 0；非数字值会回退到默认值 */
   m_type?: number | string;
-  /** VIP 类型，默认取 cookie 的 vip_type */
+  /** VIP 类型，显式传入优先；未传时取 cookie 的 vip_type */
   vip_type?: number | string;
-  /** 地区码，默认 1 */
+  /** 地区码，默认 1；按传入类型原样上报 */
   area_code?: number | string;
   /** App 端待同步播放队列，传 JSON 数组 */
   fix_playlist?: unknown[] | string;
