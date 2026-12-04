@@ -2342,9 +2342,53 @@ black_singer：屏蔽歌手, cancel_black_singer：取消屏蔽, update_recommen
 
 `remain_songcnt`: 剩余未播放歌曲数, 默认为 0，大于 4 不返回推荐歌曲，建议
 
+**App 端同步态/会员字段（可选，仅在传入时上报）：**
+
+`playlist_ver`: 播放列表协议版本，App 端固定为 2
+
+`mark_list`: 推荐标记串，首次拉取传空字符串，后续回传上一响应 data.mark_list
+
+`hash_like_list`: 本次会话已红心歌曲的 hash 列表，App 端以 `-` 连接，也可传数组自动拼接
+
+`new_sync_point`: 上一次响应 data.sync_point，仅在 action=login 且大于 0 时上报
+
+`client_playlist`: 客户端当前播放队列快照（JSON 数组），查询串可传 JSON 字符串，JSON 请求体可直接传数组，空数组不上报
+
+`fix_playlist` / `recommend_source` / `black_singerid`: App 端同步字段，分别传对应 JSON 数组
+
+`is_channel`: 是否电台频道场景，1 为是
+
+`active_swtich`: 被动推荐动作开关，on/off（注意字段名拼写为 swtich）
+
+`recommend_source_locked`: 推荐来源是否锁定，App 端为字符串 0/1，默认 0
+
+`callerid`: 调用方标识，App 端为字符串 0/1，默认 0
+
+`vip_flags`: 会员状态位，bit0=音乐包会员，bit1=超级 VIP
+
+`u_info`: App 端由 token 生成的加密用户信息串，原样透传
+
+`uuid`: 设备 uuid，原样透传
+
+`m_type`: 音乐包类型，默认 1；App 非会员为 0
+
+`vip_type`: VIP 类型，默认取 cookie 的 vip_type
+
+`area_code`: 地区码，默认 1
+
 **接口地址：** `/personal/fm`
 
 **调用例子：** `/personal/fm`
+
+**App 首次拉取示例：** `/personal/fm?action=login&platform=android&m_type=0&song_pool_id=0&playlist_ver=2&active_swtich=on`
+
+**App 同步播放队列示例（POST JSON）：**
+
+```bash
+curl -X POST "http://127.0.0.1:3000/personal/fm" \
+  -H "Content-Type: application/json" \
+  -d '{"cookie":"token=xxx;userid=xxx","action":"login","platform":"android","m_type":0,"song_pool_id":0,"new_sync_point":123456789,"playlist_ver":2,"active_swtich":"on","client_playlist":[{"A":1,"T":466,"C":1,"f":32,"h":"XXX","m":123,"s":0}]}'
+```
 
 ### banner
 
