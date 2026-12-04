@@ -3203,7 +3203,45 @@ export declare function discovery_card_longaudio(params: DiscoveryCardLongAudioP
 
 /**
  * AI 免费听推荐歌曲（concepts/v1/ai/recommend_song）
+ * @route /ai/free/recommend
+ */
+export interface AiFreeRecommendParams extends CommonParams {
+  /** 页码，默认 1；从 1 开始，0 会返回 errcode=20010 */
+  page?: number;
+  /** 每页数量，默认 6（App 页面主列表值）；服务端单次上限 30，超出静默截断 */
+  pagesize?: number;
+  /** 推荐来源：1 = 发现页「AI 免费听」卡片（3107，请求体不带 userid/apiver），2 = 页面主列表（默认） */
+  source?: 1 | 2;
+  /** 用户 ID，默认取 cookie.userid（游客 0）；仅 source=2 写入请求体 */
+  userid?: number | string;
+}
+export declare function ai_free_recommend(params?: AiFreeRecommendParams): Promise<ApiResponse>;
+
+/**
+ * AI 免费听页面配置（concepts/v1/ai/free_tab_config）
+ * @route /ai/free/config
+ */
+export interface AiFreeConfigParams extends CommonParams {}
+export declare function ai_free_config(params?: AiFreeConfigParams): Promise<ApiResponse>;
+
+/**
+ * AI 免费听场景列表（concepts/v1/scene_radio/config）
+ * @route /ai/free/scene
+ */
+export interface AiFreeSceneParams extends CommonParams {}
+export declare function ai_free_scene(params?: AiFreeSceneParams): Promise<ApiResponse>;
+
+/**
+ * AI 免费听写歌提示文案（concepts/v1/ai/copywriting_list）
+ * @route /ai/free/copywriting
+ */
+export interface AiFreeCopywritingParams extends CommonParams {}
+export declare function ai_free_copywriting(params?: AiFreeCopywritingParams): Promise<ApiResponse>;
+
+/**
+ * AI 免费听推荐歌曲（旧路由，兼容保留）
  * @route /ai/recommend/song
+ * @deprecated 使用 `/ai/free/recommend`（同一上游接口，默认分页对齐客户端）
  */
 export interface AiRecommendSongParams extends CommonParams {
   /** 页码，默认 1 */

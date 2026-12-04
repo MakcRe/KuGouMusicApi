@@ -213,6 +213,8 @@
 184. [`概念版听歌历史云同步上传`](#概念版听歌历史云同步上传)
 185. [`概念版听歌历史云同步拉取`](#概念版听歌历史云同步拉取)
 186. [`概念新歌速递`](#概念新歌速递)
+187. [`概念版 - AI 免费听（页面）`](#概念版---ai-免费听页面)
+188. [`概念版 - 免费听（旧路由，兼容保留）`](#概念版---免费听旧路由兼容保留)
 
 ### 安装
 
@@ -320,6 +322,8 @@ $ set HOST=127.0.0.1 && npm run dev
 !> 文档可能会有缓存 , 如果文档版本和 github 上的版本不一致,请清除缓存再查看
 
 #### 更新记录
+
+26-12-04：新增 `概念版 - AI 免费听（页面）` 接口族（`/ai/free/recommend`、`/ai/free/config`、`/ai/free/scene`、`/ai/free/copywriting`），基于客户端 5.3.21 静态分析 + 真机抓包实证；`概念版 - 免费听`（`/ai/recommend/song`）收敛到同一实现并保留兼容
 
 26-11-30：新增 `概念版听歌排行（周榜/总榜）`、`概念版听歌排行总数与封面`、`概念版听歌历史云同步上传`、`概念版听歌历史云同步拉取` 接口（上传/拉取基于 App `HistoryCloudUploadSongsProtocol` / `HistoryFetchProtocol` 抓包还原，已真实上游验证；与旧 `/playhistory/upload` / `/user/history` 并存）
 
@@ -3902,9 +3906,61 @@ const res = await fetch('/audio/match', {
 
 **调用例子：** `/artist/audios/new?id=6539`
 
-### 概念版 - 免费听
+### 概念版 - AI 免费听（页面）
 
-说明：酷狗概念版上的免费听。该接口需要调用 `/song/auth/url` 或 `/song/auth/merge/url`。响应 `data.list` 为歌曲实体（含 `songname`/`filename`、`album_audio_id`/`mixsongid`、`album_info`、`authors`，hash 位于 `audio_info.hash`），可直接作为歌曲信息使用。
+说明：酷狗概念版「发现 / 免费听」Tab 的页面接口族，对应客户端 `AIFreeListenFragment` → `AIFreeListenPage`。四个接口均为只读、无需登录（游客可调用），身份固定为概念版（`appid=3116`、`clientver=11621`），签名使用概念版固定盐（与 `platform` 环境变量无关）。
+
+**列表不含播放地址**：`/ai/free/recommend` 只返回歌曲元数据（`audio_info` 的各类 hash、`album_info`、`authors`、`filesize` 等），播放地址在点播时另行获取。列表项里的 `trans_param.hash_offset.end_ms=60000` 是 60 秒试听切片元数据，不是播放地址。
+
+**歌曲类型**：`data.list[].ai_song_type` 为 `1` 普通歌曲、`2` AI 翻唱、`3` AI 歌曲；三类字段不同，播放取 URL 的链路也不同。
+
+**`card_info`**：`{card_title, card_id:3107}`。`card_title` 随 `source` 变化——`source=2` 为 `免费听`，`source=1` 为 `AI免费听`（多次请求稳定复现）。
+
+**推荐歌曲**
+
+**可选参数：**
+
+`page`：页码，默认 1（最小 1，`0` 返回 `errcode=20010`）
+
+`pagesize`：每页数量，默认 6（App 页面主列表值）；服务端单次上限 30，传 `31/40/50` 静默截断为 30，`>=100` 返回 `20010`
+
+`source`：推荐来源，`2` 页面主列表（默认），`1` 发现页「AI 免费听」卡片（3107，请求体只带 `page/pagesize/source`）；`0/3` 返回 `20010`
+
+`userid`：用户 ID，默认取 cookie；仅 `source=2` 写入请求体（游客 0）
+
+**接口地址：** `/ai/free/recommend`
+
+**调用例子：** `/ai/free/recommend`，`/ai/free/recommend?source=1&pagesize=6`，`/ai/free/recommend?page=2`
+
+**页面配置**
+
+说明：返回 `data.aifreecard`（卡片/入口开关）与 `data.homepage_default_tab`（首页默认 Tab，客户端写入本地偏好 `auto_to_free_listen_tab`）。`homepage_default_tab` 随账号/运营配置变化，实测见过 `0` 与 `1`。
+
+**接口地址：** `/ai/free/config`
+
+**调用例子：** `/ai/free/config`
+
+**场景列表**
+
+说明：返回 `data.scenes[]`，每项含 `scene_id`、`scene_name`、`icon_url`/`home_icon_url`/`home_icon_dark_url`、`tagid`、`sort`。实网 9 个场景；客户端的场景面板会再插入一个本地「默认」项，因此界面共 10 个入口——「默认」没有服务端 `scene_id`，不要从响应里找。列表属运行时配置，`tagid` 与顺序可能随运营调整。
+
+**接口地址：** `/ai/free/scene`
+
+**调用例子：** `/ai/free/scene`
+
+**写歌提示文案**
+
+说明：返回 `data.copywriting_list`（实网 50 条），供「做同款」弹窗的输入框随机取一条作为提示语。该接口只在用户点开「做同款」弹窗时由客户端发起，页面加载不请求。
+
+**接口地址：** `/ai/free/copywriting`
+
+**调用例子：** `/ai/free/copywriting`
+
+> 旧路由 `/ai/recommend/song` 保留兼容（同一上游接口，默认 `pagesize=30`），新接入建议使用 `/ai/free/recommend`。
+
+### 概念版 - 免费听（旧路由，兼容保留）
+
+说明：酷狗概念版上的免费听推荐流，与 `/ai/free/recommend` 为同一上游接口。响应 `data.list` 为歌曲实体（含 `songname`/`filename`、`album_audio_id`/`mixsongid`、`album_info`、`authors`，hash 位于 `audio_info.hash`），可直接作为歌曲信息使用。
 
 **可选参数：**
 
