@@ -982,7 +982,7 @@ export interface PersonalFmParams extends CommonParams {
   callerid?: string | number;
   /** 会员状态位：bit0=音乐包会员，bit1=超级 VIP */
   vip_flags?: number | string;
-  /** App 端由 token 生成的加密用户信息串，原样透传 */
+  /** App 端由 token 经 AES-256-CBC/PKCS7 加密后转 hex；未显式传入且存在 token 时自动生成 */
   u_info?: string;
   /** 音乐包类型，默认 1；App 非会员为 0 */
   m_type?: number | string;

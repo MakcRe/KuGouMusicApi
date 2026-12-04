@@ -1,4 +1,16 @@
+const crypto = require('crypto');
 const { signParamsKey, appid, clientver } = require('../util');
+
+// u_info 出自 App libj.so 的 _t（cc::func13 -> f12）：AES-256-CBC/PKCS7 加密 {"token": token} 后转 hex
+// key 由 libj.so 静态表 XOR 还原，iv 为另一段静态表
+const U_INFO_KEY = '269b560a2955ee7c8aeeeefaafe136da';
+const U_INFO_IV = '6a74a4b145d6a017';
+
+const buildUInfo = (token) => {
+  if (!token) return '';
+  const cipher = crypto.createCipheriv('aes-256-cbc', Buffer.from(U_INFO_KEY, 'utf8'), Buffer.from(U_INFO_IV, 'utf8'));
+  return Buffer.concat([cipher.update(JSON.stringify({ token }), 'utf8'), cipher.final()]).toString('hex');
+};
 
 // 查询串里的数组/对象是 JSON 字符串，JSON 请求体里则直接是数组/对象，这里统一还原
 const parseJSONParam = (value) => {
@@ -21,6 +33,7 @@ module.exports = (params, useAxios) => {
   const fixPlaylist = parseJSONParam(params?.fix_playlist);
   const recommendSource = parseJSONParam(params?.recommend_source);
   const blackSingerid = parseJSONParam(params?.black_singerid);
+  const uInfo = params?.u_info || buildUInfo(token);
 
   const dataMap = {
     appid,
@@ -55,7 +68,7 @@ module.exports = (params, useAxios) => {
 
   // App 端同步态/会员字段：仅在调用方显式传入时上报，保持既有请求体不变
   if (params?.uuid) dataMap['uuid'] = params.uuid;
-  if (params?.u_info) dataMap['u_info'] = params.u_info;
+  if (uInfo) dataMap['u_info'] = uInfo;
   if (params?.vip_flags !== undefined) dataMap['vip_flags'] = Number(params.vip_flags);
   if (params?.playlist_ver !== undefined) dataMap['playlist_ver'] = Number(params.playlist_ver);
   if (params?.mark_list !== undefined) dataMap['mark_list'] = params.mark_list;
