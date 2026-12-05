@@ -212,6 +212,11 @@
 183. [`概念版听歌排行总数与封面`](#概念版听歌排行总数与封面)
 184. [`概念版听歌历史云同步上传`](#概念版听歌历史云同步上传)
 185. [`概念版听歌历史云同步拉取`](#概念版听歌历史云同步拉取)
+186. [`概念新歌速递`](#概念新歌速递)
+187. [`概念版 - AI 免费听（页面）`](#概念版---ai-免费听页面)
+188. [`概念版 - 免费听（旧路由，兼容保留）`](#概念版---免费听旧路由兼容保留)
+189. [`概念版 - AI 免费听（场景取歌）`](#概念版---ai-免费听场景取歌)
+190. [`概念版 - AI 免费听（红心Radio / 小众Radio 取歌）`](#概念版---ai-免费听红心radio--小众radio-取歌)
 
 ### 安装
 
@@ -319,6 +324,10 @@ $ set HOST=127.0.0.1 && npm run dev
 !> 文档可能会有缓存 , 如果文档版本和 github 上的版本不一致,请清除缓存再查看
 
 #### 更新记录
+
+26-12-05：新增 `概念版 - AI 免费听（场景取歌）`（`/ai/free/scene/song`）与 `概念版 - AI 免费听（红心Radio / 小众Radio 取歌）`（`/ai/free/radio/song`），补齐免费听页面的场景模式：前者按 `tagid` 取场景歌曲，后者复用私人FM 接口（`mode=normal` / `small`）；基于真机抓包与客户端代码核实，已真实上游验证
+
+26-12-04：新增 `概念版 - AI 免费听（页面）` 接口族（`/ai/free/recommend`、`/ai/free/config`、`/ai/free/scene`、`/ai/free/copywriting`），基于客户端 5.3.21 静态分析 + 真机抓包实证；`概念版 - 免费听`（`/ai/recommend/song`）收敛到同一实现并保留兼容
 
 26-11-30：新增 `概念版听歌排行（周榜/总榜）`、`概念版听歌排行总数与封面`、`概念版听歌历史云同步上传`、`概念版听歌历史云同步拉取` 接口（上传/拉取基于 App `HistoryCloudUploadSongsProtocol` / `HistoryFetchProtocol` 抓包还原，已真实上游验证；与旧 `/playhistory/upload` / `/user/history` 并存）
 
@@ -2723,11 +2732,30 @@ fields: 支持多个，每个以逗号分隔，支持的值有：mkv,tags,h264,h
 
 ### 新歌速递
 
-说明：调用此接口，可以获取新歌速递
+说明：调用此接口，可以获取新歌速递（5 个分类 Tab）
+
+**可选参数：**
+
+- `tab`：分类 Tab，`all`=全部（默认）、`chinese`=华语、`eu`=欧美、`korea`=韩国、`japan`=日本；也支持中文值
+- `type`：直接指定 rank_id（兼容旧参数），全部=0、华语=21608、欧美=28、韩国=24045、日本=24047
+- `page`：页码，默认 1
+- `pagesize`：每页条数，默认 100
+- `area_code`：地区码，默认 1
+- `userid`：用户 ID，默认取 cookie.userid
 
 **接口地址：** `/top/song`
 
-**调用例子：** `/top/song`
+**调用例子：**
+
+- `/top/song`（默认全部）
+- `/top/song?tab=japan&page=1&pagesize=100`
+- `/top/song?type=21608`（华语，兼容旧调用）
+
+**注意事项：**
+
+- `total` 为该 Tab 当前总条数，会随新歌上架每日变化；各 Tab 返回条数通常不同（如韩国/日本可能不足 100）。
+- `page=0` 会被服务端归一为第 1 页。
+- `page * pagesize > total` 时，上游返回的 `data` 是**空对象 `{}` 而非空数组 `[]`**，且 `error_code` 仍为 `0`。调用方需先判断 `Array.isArray(body.data)` 再遍历，否则会抛异常。
 
 ### 场景音乐列表
 
@@ -3882,9 +3910,107 @@ const res = await fetch('/audio/match', {
 
 **调用例子：** `/artist/audios/new?id=6539`
 
-### 概念版 - 免费听
+### 概念版 - AI 免费听（页面）
 
-说明：酷狗概念版上的免费听。该接口需要调用 `/song/auth/url` 或 `/song/auth/merge/url`。响应 `data.list` 为歌曲实体（含 `songname`/`filename`、`album_audio_id`/`mixsongid`、`album_info`、`authors`，hash 位于 `audio_info.hash`），可直接作为歌曲信息使用。
+说明：酷狗概念版「发现 / 免费听」Tab 的页面接口族，对应客户端 `AIFreeListenFragment` → `AIFreeListenPage`。四个接口均为只读、无需登录（游客可调用），身份固定为概念版（`appid=3116`、`clientver=11621`），签名使用概念版固定盐（与 `platform` 环境变量无关）。切换场景后的两个取歌接口见下两节：场景取歌 `/ai/free/scene/song`、红心Radio / 小众Radio 取歌 `/ai/free/radio/song`。
+
+**列表不含播放地址**：`/ai/free/recommend` 只返回歌曲元数据（`audio_info` 的各类 hash、`album_info`、`authors`、`filesize` 等），播放地址在点播时另行获取。列表项里的 `trans_param.hash_offset.end_ms=60000` 是 60 秒试听切片元数据，不是播放地址。
+
+**歌曲类型**：`data.list[].ai_song_type` 为 `1` 普通歌曲、`2` AI 翻唱、`3` AI 歌曲；三类字段不同，播放取 URL 的链路也不同。
+
+**`card_info`**：`{card_title, card_id:3107}`。`card_title` 随 `source` 变化——`source=2` 为 `免费听`，`source=1` 为 `AI免费听`（多次请求稳定复现）。
+
+**推荐歌曲**
+
+**可选参数：**
+
+`page`：页码，默认 1（最小 1，`0` 返回 `errcode=20010`）
+
+`pagesize`：每页数量，默认 6（App 页面主列表值）；服务端单次上限 30，传 `31/40/50` 静默截断为 30，`>=100` 返回 `20010`
+
+`source`：推荐来源，`2` 页面主列表（默认），`1` 发现页「AI 免费听」卡片（3107，请求体只带 `page/pagesize/source`）；`0/3` 返回 `20010`
+
+`userid`：用户 ID，默认取 cookie；仅 `source=2` 写入请求体（游客 0）
+
+**接口地址：** `/ai/free/recommend`
+
+**调用例子：** `/ai/free/recommend`，`/ai/free/recommend?source=1&pagesize=6`，`/ai/free/recommend?page=2`
+
+**页面配置**
+
+说明：返回 `data.aifreecard`（卡片/入口开关）与 `data.homepage_default_tab`（首页默认 Tab，客户端写入本地偏好 `auto_to_free_listen_tab`）。`homepage_default_tab` 随账号/运营配置变化，实测见过 `0` 与 `1`。
+
+**接口地址：** `/ai/free/config`
+
+**调用例子：** `/ai/free/config`
+
+**场景列表**
+
+说明：返回 `data.scenes[]`，每项含 `scene_id`、`scene_name`、`icon_url`/`home_icon_url`/`home_icon_dark_url`、`tagid`、`sort`。实网 9 个场景；客户端的场景面板会再插入一个本地「默认」项，因此界面共 10 个入口——「默认」没有服务端 `scene_id`，不要从响应里找。列表属运行时配置，`tagid` 与顺序可能随运营调整。`tagid` 为负值的两个场景（红心Radio `-1` / 小众Radio `-2`）不走场景取歌接口，需改用 `/ai/free/radio/song`。
+
+**接口地址：** `/ai/free/scene`
+
+**调用例子：** `/ai/free/scene`
+
+**写歌提示文案**
+
+说明：返回 `data.copywriting_list`（实网 50 条），供「做同款」弹窗的输入框随机取一条作为提示语。该接口只在用户点开「做同款」弹窗时由客户端发起，页面加载不请求。
+
+**接口地址：** `/ai/free/copywriting`
+
+**调用例子：** `/ai/free/copywriting`
+
+> 旧路由 `/ai/recommend/song` 保留兼容（同一上游接口，默认 `pagesize=30`），新接入建议使用 `/ai/free/recommend`。
+
+### 概念版 - AI 免费听（场景取歌）
+
+说明：酷狗概念版「免费听」页面切换到某个场景后拉取的歌曲队列，对应客户端 `GetSceneRadioRecommendProtocol`，上游 `concepts/v1/scene/concept_scene_song`。响应 `data.list[]` 是歌曲实体（含 `hash`/`songname`/`singerinfo`/`album_info`/`audio_info`/`ticket_info` 等），与 `/ai/free/recommend` 的列表项嵌套部分一致、顶层键更多，但没有 `ai_song_type`。`ticket_info{album_audio_id, ticket, open_time}` 是播放票据，取播放地址时随请求带上（`ticket` + `open_time`）。
+
+**没有 `page`**：`pagesize` 表示「本次要几首」，服务端按该值返回（实测 4/5/6 均生效）并按内部游标推进，`data.is_end` 为 1 表示已无更多。客户端进场景先要 6 首，之后每次要 5 首。
+
+**红心Radio / 小众Radio 不走本接口**：二者的 `tagid` 为负值（-1 / -2），上游返回 `errcode=39950`；本服务对 `tagid <= 0` 直接返回参数错误，请改用 `/ai/free/radio/song`。
+
+**必选参数：**
+
+`tagid`：场景标签 ID，取自 `/ai/free/scene` 返回的 `tagid`（不是 `scene_id`），正整数
+
+**可选参数：**
+
+`pagesize`：本次请求数量，默认 5（协议默认值）
+
+**接口地址：** `/ai/free/scene/song`
+
+**调用例子：** `/ai/free/scene/song?tagid=112807`，`/ai/free/scene/song?tagid=88104&pagesize=6`
+
+### 概念版 - AI 免费听（红心Radio / 小众Radio 取歌）
+
+说明：场景面板里「红心Radio」「小众Radio」的取歌接口。二者的 `tagid` 为负值（-1 / -2），不走场景取歌，而是复用酷狗「私人FM」接口（上游 `persnfm.service/v2/personal_recommend`，概念版身份），区别只在 `mode`：红心Radio 为 `normal`，小众Radio 为 `small`。需要登录态才是个性化结果；不带 `token` 时服务端照常返回，但那是未登录的通用推荐。
+
+**取歌是有会话的流程**（与其它免费听接口不同）：先发 `action=login` 取首批歌曲（实测 5 首）；之后每次切歌发 `action=play`，带上上一首的 `hash`/`songid`/`playtime` 与本地剩余数 `remain_songcnt`，服务端只在剩余不足时才在响应里补歌（实测剩余 4 补 5 首，5 与 8 不补）。响应 `data.song_list[]` 是私人FM 的完整歌曲对象，每首带 `tracker_info{auth, module_id, open_time}`，即免费听的播放票据。
+
+**可选参数：**
+
+`mode`：`normal` 红心Radio（默认），`small` 小众Radio
+
+`action`：`login` 取首批歌曲（默认），`play` 切歌时上报并补歌
+
+`remain_songcnt`：本地剩余未播放数，默认 0
+
+`hash` / `songid` / `playtime`：`action=play` 时上一首的 hash（小写）、songid、播放秒数
+
+`cur_mark`：上一批响应的 `data.cur_mark`
+
+`is_overplay`：为真时上送 `is_overplay=1`
+
+`vipType` / `song_pool_id`：VIP 类型（默认取 cookie 的 `vip_type`）、歌曲池 ID（默认 0）
+
+**接口地址：** `/ai/free/radio/song`
+
+**调用例子：** `/ai/free/radio/song`，`/ai/free/radio/song?mode=small`，`/ai/free/radio/song?action=play&hash=…&songid=…&playtime=30&remain_songcnt=4`
+
+### 概念版 - 免费听（旧路由，兼容保留）
+
+说明：酷狗概念版上的免费听推荐流，与 `/ai/free/recommend` 为同一上游接口。响应 `data.list` 为歌曲实体（含 `songname`/`filename`、`album_audio_id`/`mixsongid`、`album_info`、`authors`，hash 位于 `audio_info.hash`），可直接作为歌曲信息使用。
 
 **可选参数：**
 
@@ -4372,6 +4498,41 @@ v1 端点专属：`svip_level` / `svip_score`（概念版成长等级/积分，�
 规律：付费 > 免费；年费 > 月费；豪华/超级 > 普通。月卡超级 VIP 与年费普通 VIP 同档（2×），只有年费豪华/超级 VIP 才到 2.5×。免费概念版 VIP 仅提供会员功能体验，**不加速**听歌值入账。
 
 倍率只作用于听歌值（`point`）获取，播放时长（`duration`）独立统计。本体系与 `/user/grade/info`（主站听歌等级）相互独立。
+
+### 概念新歌速递
+
+说明：获取「概念新歌速递」个性化推荐流（index_v3，无 Tab、无 `page/pagesize`，每批 50 条）
+
+**可选参数：**
+
+- `refresh_type`：0=自动刷新，1=手动/常规刷新，默认 1
+- `since_id`：续拉锚点，默认 0。可传上一批第一首歌曲的 songid，也可直接传上一批响应的 `data.session`（纯数字时间戳），服务端均接受
+- `session`：上一批响应里的 `data.session`
+- `user_type`：冷启动标记，默认 0
+- `has_cache`：客户端是否有本地缓存，默认 0
+- `need_subscribed`：首屏/自动刷新为 1，续拉为 0，默认 1
+- `language_ids`：语言/品类筛选
+- `tag_ids`：风格标签筛选（本页客户端不传）
+- `area_code`：地区码，默认 1
+- `history`：去重历史数组或 JSON 字符串
+- `userid` / `token`：登录态，默认取 cookie
+- `dfid` / `mid` / `device_id` / `qimei36`：设备标识，可省略
+
+**接口地址：** `/newsong/recommend`
+
+**调用例子：**
+
+- `/newsong/recommend`
+- `/newsong/recommend?refresh_type=1&since_id=0`
+- `/newsong/recommend?session=xxx&language_ids=1`
+
+**续拉与去重：**
+
+- 本接口没有 `page`，续拉就是「再请求一次」并带上 `since_id`（或 `session`）。以 `since_id=<上一批 session>` 连续续拉，每批 50 条且批次间无重复。
+- `history` 去重历史会真实生效：在 body 中传入 `[{ "t": "p", "h": ["<hash>"], "i": [<要排除的 songid>] }]`，被指定的歌曲不会出现在本批结果中。
+- 即使调用方自行去重，也建议按 `album_audio_id`（`mixId`）而非歌名去重，避免同名不同版本被误合并。
+
+> 该接口与 `/top/song`（5 Tab「新歌速递」，KMR）不是同一个接口：本接口无 Tab、无分页，每次返回一批新的推荐流。
 
 ## License
 

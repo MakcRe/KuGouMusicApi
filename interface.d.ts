@@ -1216,11 +1216,84 @@ export interface VideoBarrageSendParams extends CommonParams {
 }
 
 // ============================================================
-//  请求参数类型 —— 新歌速递
+//  请求参数类型 —— 新歌速递（5 Tab KMR）
 // ============================================================
 
-/** 新歌速递参数 */
-export interface TopSongParams extends CommonParams {}
+/** 新歌速递参数（5 个分类 Tab） */
+export interface TopSongParams extends PaginatedParams {
+  /**
+   * 分类 Tab（默认 all）：
+   * - all / 全部：rank_id=0
+   * - chinese / 华语：rank_id=21608
+   * - eu / 欧美：rank_id=28
+   * - korea / 韩国：rank_id=24045
+   * - japan / 日本：rank_id=24047
+   */
+  tab?: 'all' | 'chinese' | 'eu' | 'korea' | 'japan' | '全部' | '华语' | '欧美' | '韩国' | '日本';
+  /** 直接指定 rank_id（兼容旧参数 type）：0/21608/28/24045/24047 */
+  type?: number | string;
+  /** 每页条数，默认 100（覆盖 PaginatedParams 的通用默认值 30）；无上限约束，超过 total 时按 total 截断 */
+  pagesize?: number;
+  /** 地区码，默认 1 */
+  area_code?: string;
+  /** 用户 ID，默认取 cookie.userid */
+  userid?: number | string;
+}
+
+/**
+ * 注意：`page * pagesize > total` 时上游返回 `data:{}`（空对象，不是空数组），
+ * `error_code` 仍为 0。调用方需先判断 `Array.isArray(body.data)` 再遍历。
+ */
+
+// ============================================================
+//  请求参数类型 —— 概念新歌速递（index_v3 推荐流）
+// ============================================================
+
+/** 概念新歌速递去重历史条目 */
+export interface NewsongHistoryItem {
+  /** 类型码：p/d/c/dp/s/cm/f */
+  t: string;
+  /** 歌曲 hash 列表 */
+  h?: string[];
+  /** album_audio_id（mixsongid）列表 */
+  i?: Array<number | string>;
+}
+
+/** 概念新歌速递参数（index_v3） */
+export interface NewsongRecommendParams extends CommonParams {
+  /** 刷新类型：0=自动刷新，1=手动/常规刷新（默认 1） */
+  refresh_type?: number;
+  /** 续拉锚点（默认 0）：可传上一批第一首 songid，也可传上一批 data.session（纯数字时间戳），服务端均接受 */
+  since_id?: number | string;
+  /** 上一批响应里的 data.session（可选） */
+  session?: string;
+  /** 冷启动标记：听歌数低于阈值时为 1（默认 0） */
+  user_type?: number;
+  /** 客户端是否有本地缓存（0/1，默认 0） */
+  has_cache?: number;
+  /** 首屏/自动刷新为 1，续拉为 0（默认 1） */
+  need_subscribed?: number;
+  /** 语言/品类筛选（可选） */
+  language_ids?: string | number;
+  /** 风格标签筛选（可选，本页客户端不传） */
+  tag_ids?: string | number;
+  /** 地区码（默认 1） */
+  area_code?: string | number;
+  /** 去重历史：数组或 JSON 字符串（可选） */
+  history?: NewsongHistoryItem[] | string;
+  /** 设备指纹（默认取 cookie.dfid） */
+  dfid?: string;
+  /** 设备 mid（默认取 cookie.KUGOU_API_MID / cookie.mid） */
+  mid?: string;
+  /** 用户 ID（默认取 cookie.userid） */
+  userid?: number | string;
+  /** 登录令牌（默认取 cookie.token） */
+  token?: string;
+  /** 设备 ID（可选） */
+  device_id?: string | number;
+  /** QIMEI36（可选） */
+  qimei36?: string;
+}
 
 // ============================================================
 //  请求参数类型 —— 场景音乐
@@ -2523,14 +2596,24 @@ export function video_barrage(params: VideoBarrageParams): Promise<ApiResponse>;
 export function video_barrage_send(params: VideoBarrageSendParams): Promise<ApiResponse>;
 
 // ============================================================
-//  导出函数 —— 新歌速递
+//  导出函数 —— 新歌速递（5 Tab KMR）
 // ============================================================
 
 /**
- * 获取新歌速递
+ * 获取新歌速递（5 个分类 Tab）
  * @route /top/song
  */
 export function top_song(params?: TopSongParams): Promise<ApiResponse>;
+
+// ============================================================
+//  导出函数 —— 概念新歌速递（index_v3 推荐流）
+// ============================================================
+
+/**
+ * 获取概念新歌速递（index_v3 推荐流，无 Tab / 无分页）
+ * @route /newsong/recommend
+ */
+export function newsong_recommend(params?: NewsongRecommendParams): Promise<ApiResponse>;
 
 // ============================================================
 //  导出函数 —— 场景音乐
@@ -3120,7 +3203,85 @@ export declare function discovery_card_longaudio(params: DiscoveryCardLongAudioP
 
 /**
  * AI 免费听推荐歌曲（concepts/v1/ai/recommend_song）
+ * @route /ai/free/recommend
+ */
+export interface AiFreeRecommendParams extends CommonParams {
+  /** 页码，默认 1；从 1 开始，0 会返回 errcode=20010 */
+  page?: number;
+  /** 每页数量，默认 6（App 页面主列表值）；服务端单次上限 30，超出静默截断 */
+  pagesize?: number;
+  /** 推荐来源：1 = 发现页「AI 免费听」卡片（3107，请求体不带 userid/apiver），2 = 页面主列表（默认） */
+  source?: 1 | 2;
+  /** 用户 ID，默认取 cookie.userid（游客 0）；仅 source=2 写入请求体 */
+  userid?: number | string;
+}
+export declare function ai_free_recommend(params?: AiFreeRecommendParams): Promise<ApiResponse>;
+
+/**
+ * AI 免费听页面配置（concepts/v1/ai/free_tab_config）
+ * @route /ai/free/config
+ */
+export interface AiFreeConfigParams extends CommonParams {}
+export declare function ai_free_config(params?: AiFreeConfigParams): Promise<ApiResponse>;
+
+/**
+ * AI 免费听场景列表（concepts/v1/scene_radio/config）
+ * @route /ai/free/scene
+ */
+export interface AiFreeSceneParams extends CommonParams {}
+export declare function ai_free_scene(params?: AiFreeSceneParams): Promise<ApiResponse>;
+
+/**
+ * AI 免费听写歌提示文案（concepts/v1/ai/copywriting_list）
+ * @route /ai/free/copywriting
+ */
+export interface AiFreeCopywritingParams extends CommonParams {}
+export declare function ai_free_copywriting(params?: AiFreeCopywritingParams): Promise<ApiResponse>;
+
+/**
+ * AI 免费听场景取歌（concepts/v1/scene/concept_scene_song）
+ * @route /ai/free/scene/song
+ */
+export interface AiFreeSceneSongParams extends CommonParams {
+  /** 场景标签 ID，取自 /ai/free/scene 返回的 tagid（不是 scene_id）；必填，正整数 */
+  tagid: number | string;
+  /** 本次请求数量，默认 5（协议默认值；客户端进场景首次请求 6）；没有 page，data.is_end 为 1 表示已无更多 */
+  pagesize?: number;
+}
+export declare function ai_free_scene_song(params: AiFreeSceneSongParams): Promise<ApiResponse>;
+
+/**
+ * AI 免费听红心Radio / 小众Radio 取歌（persnfm.service/v2/personal_recommend，需登录才是个性化结果）
+ * @route /ai/free/radio/song
+ */
+export interface AiFreeRadioSongParams extends CommonParams {
+  /** normal = 红心Radio（默认），small = 小众Radio */
+  mode?: 'normal' | 'small';
+  /** login = 取首批歌曲（默认），play = 切歌时上报并按本地剩余数补歌 */
+  action?: 'login' | 'play';
+  /** 本地剩余未播放数，默认 0；action=play 时服务端据此决定是否补歌（实测剩余 4 补 5 首，5 与 8 不补） */
+  remain_songcnt?: number;
+  /** action=play 时上一首的 hash（内部转小写后上送） */
+  hash?: string;
+  /** action=play 时上一首的 songid */
+  songid?: string | number;
+  /** action=play 时上一首的播放秒数 */
+  playtime?: number;
+  /** 为真时上送 is_overplay=1，否则不上送该字段 */
+  is_overplay?: boolean;
+  /** 上一批响应的 data.cur_mark */
+  cur_mark?: string;
+  /** VIP 类型，默认取 cookie.vip_type */
+  vipType?: number;
+  /** 歌曲池 ID，默认 0 */
+  song_pool_id?: number;
+}
+export declare function ai_free_radio_song(params?: AiFreeRadioSongParams): Promise<ApiResponse>;
+
+/**
+ * AI 免费听推荐歌曲（旧路由，兼容保留）
  * @route /ai/recommend/song
+ * @deprecated 使用 `/ai/free/recommend`（同一上游接口，默认分页对齐客户端）
  */
 export interface AiRecommendSongParams extends CommonParams {
   /** 页码，默认 1 */
