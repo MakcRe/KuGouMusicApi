@@ -326,6 +326,8 @@ $ set HOST=127.0.0.1 && npm run dev
 
 #### 更新记录
 
+26-12-13：添加 `概念版智能分类定义`、`概念版智能分类歌曲`、`概念版歌曲封面`、`概念版歌曲扩展信息` 接口（我的收藏 → 智能分类，基于 App `IntelligentFilterDataModel` / `MultiTrackHashCompletionProtocol` 抓包还原；签名已逐条比对真实请求，封面与扩展信息已真实上游验证，分类定义 / 分类歌曲需登录态，带真实账号的成功响应未实测）
+
 26-12-05：新增 `概念版 - AI 免费听（场景取歌）`（`/ai/free/scene/song`）与 `概念版 - AI 免费听（红心Radio / 小众Radio 取歌）`（`/ai/free/radio/song`），补齐免费听页面的场景模式：前者按 `tagid` 取场景歌曲，后者复用私人FM 接口（`mode=normal` / `small`）；基于真机抓包与客户端代码核实，已真实上游验证
 
 26-12-04：新增 `概念版 - AI 免费听（页面）` 接口族（`/ai/free/recommend`、`/ai/free/config`、`/ai/free/scene`、`/ai/free/copywriting`），基于客户端 5.3.21 静态分析 + 真机抓包实证；`概念版 - 免费听`（`/ai/recommend/song`）收敛到同一实现并保留兼容
@@ -4846,6 +4848,102 @@ query 使用概念版固定盐签名（与 `/youth/listen/rank` 同款，body �
 **接口地址：** `/youth/playhistory/get`
 
 **调用例子：** `/youth/playhistory/get?cookie=token%3Dxxx%3Buserid%3D123` 或 `/youth/playhistory/get?cookie=token%3Dxxx%3Buserid%3D123&bp=1700000000%3A1699999999%3A12345678`
+
+### 概念版智能分类定义
+
+说明：概念版 App「我的收藏 → 单曲」列表头部的智能分类卡片（`IntelligentFilterDataModel.c`，`gateway.kugou.com/recentcollect/classification_youth/v1/get_version`）。返回当前账号的卡片定义（cid / 名称 / 歌曲数 / 成卡门槛 / 列表版本）与分组信息，对应卡片墙与「更多」页。需登录；userid 必须与 token 所属账号一致。
+
+query 只有 6 个公共参数（`appid=3116` / `clientver=11621` / `clienttime` / `dfid` / `mid` / `uuid=-`），登录态放在 JSON body `{userid, token, total_ver}` 里（本接口的 userid 全小写）；签名使用概念版固定盐，body 原文参与签名。
+
+**可选参数：**
+
+`total_ver`：本地已缓存的分类版本号（上次响应的 `data.total_ver`），首次传 `0` 或不传。
+
+`userid` / `token`：默认取 cookie。
+
+`mid` / `dfid`：设备标识，默认取 cookie，可不传。
+
+响应要点：`data.list[]` 为卡片定义——`cid` 卡片类型、`name` 卡片名、`count` 歌曲数、`first_song` 首曲（`mixsongid` / `scid`，用于取封面）、`condition.count` 成卡门槛、`list_ver` 列表版本、`sid`（歌手卡片为歌手 id，其余为 `"0"`）；`data.list2[]` 为分组（`name` / `cids` / `max_card_count`）；`data.total_ver` 用于下次请求，`data.next_sync_time` 为建议同步间隔（秒），`data.min_card_count` 为入口展示门槛，`data.is_show_catagory`（字符串）表示入口是否展示。没有分类数据的账号同样返回 `status=1`，但 `list` / `list2` 为空。
+
+`list_ver` 与 `count` 均为 0 的卡片（cid 13 / 15–17 / 19–33）由客户端按歌曲扩展信息在本地计算歌曲，不调用分类歌曲接口（判断方法 `util.favClassify.isLocalCard`）；其余卡片（cid 2 / 3 / 6 / 8–12 / 14 / 18）的歌曲走 `/youth/classify/songs`。
+
+**接口地址：** `/youth/classify/version`
+
+**调用例子：** `/youth/classify/version?cookie=token%3Dxxx%3Buserid%3D123` 或 `/youth/classify/version?cookie=token%3Dxxx%3Buserid%3D123&total_ver=0`
+
+### 概念版智能分类歌曲
+
+说明：点击某张智能分类卡片进入的歌曲列表（`IntelligentFilterDataModel.b`，`gateway.kugou.com/recentcollect/classification_youth/v1/get_songs`）。需登录。query / 签名与 `/youth/classify/version` 相同，body 为 `{userId, token, cid, name, offset, pagesize}`（注意本接口的 `userId` 首字母大写）。
+
+**必选参数：**
+
+`cid`：卡片类型，取分类定义里的 `cid`（歌手卡片为 `14`）。
+
+`name`：卡片名称，取分类定义里的 `name`（歌手卡片为歌手名；中文需 URL 编码）。
+
+**可选参数：**
+
+`offset` / `pagesize`：分页，默认 `0` / `100`（与客户端一致）。翻页时把上一页响应的 `data.offset` 作为下一页的 `offset`，`data.has_more` 为 `1` 表示还有下一页。
+
+`all`：是否按客户端行为自动拉全（循环到 `has_more=0`，单张卡片最多 199 页），默认关闭；开启后 `data.songs` 为合并后的完整列表并追加 `data.pages`（实际页数）；任一页失败则整体失败（与客户端一致），错误体的 `data` 带已获取的 `songs` / `pages`。
+
+`userid` / `token`：默认取 cookie。
+
+`mid` / `dfid`：设备标识，默认取 cookie，可不传。
+
+响应要点：`data.songs[]` 只有 `mixsongid` / `scid`，不含歌名、歌手、封面，可用 `/youth/audio/extend` 补全；`data.name2` 为副标题（抓包中歌手卡片为「近一个月爱听-<歌手名>」）；`data.list_ver` 为列表版本，`data.downgrade` 非 0 表示降级。客户端按卡片的 `list_ver` 缓存歌曲 id 列表，版本一致时不重复请求；客户端只对服务端计算的卡片调用本接口（本地计算卡片仅在本地列表为空时才会退回请求），本地计算卡片的服务端支持情况未实测。
+
+**接口地址：** `/youth/classify/songs`
+
+**调用例子：** `/youth/classify/songs?cookie=token%3Dxxx%3Buserid%3D123&cid=2&name=最近爱听` 或 `/youth/classify/songs?cookie=token%3Dxxx%3Buserid%3D123&cid=14&name=<歌手名>&all=1`
+
+### 概念版歌曲封面
+
+说明：智能分类卡片的封面（`IntelligentFilterDataModel.a`，`expendablekmrcdn.kugou.com/v3/album_audio/cover`）。客户端把卡片首曲的 `mixsongid` 作为 `album_audio_id` 传入。无需登录；`clienttime` / `mid` / `uuid` / `dfid` 走请求头而不进 query，签名只覆盖 query 里的 4 个参数（query 须按字典序排列且 `signature` 在末尾，服务端按 URL 原始顺序校验）。
+
+**必选参数：**
+
+`album_audio_id`：专辑音乐 id（MixSongID）。
+
+**可选参数：**
+
+`mid` / `dfid`：设备标识，默认取 cookie，可不传。
+
+`userid`：仅用于请求头 `KG-FAKE`，默认取 cookie，可不传。
+
+响应要点：`data.album.cover` 为专辑封面（地址含 `{size}` 占位，客户端卡片封面取 `400`、缩略图与取色取 `100`、详情页头部取 `720`），为空时取第一个非空的 `data.authors[].avatar`；`data.album_audio.img` 实测恒为空。查不到封面时返回 `status=1` 且各字段为空（`albumid=0` / `cover=""` / `authors=[]`），调用方需自行回退。
+
+**接口地址：** `/youth/audio/cover`
+
+**调用例子：** `/youth/audio/cover?album_audio_id=32155307`
+
+### 概念版歌曲扩展信息
+
+说明：批量补全歌曲的语种、发行日期、曲风位图、IP 位图与歌手（`MultiTrackHashCompletionProtocol`，`openapicdn.kugou.com/v1/audio/client_bg`）。客户端在计算智能分类卡片前用它补全收藏歌曲的信息（每批 50 个 id，`source=6`，请求头 `KG-TID=700`），并把结果缓存 30 天（配置项默认值）。无需登录；签名只覆盖 query（`data` 为 URL 编码后的 `[{"entity_id":"<id>"}]`），`clienttime` / `mid` / `uuid` / `dfid` 走请求头。
+
+**必选参数：**
+
+`ids`：歌曲 id 列表（`mixsongid`），数组或逗号分隔串；超过 50 个自动分批串行请求，响应 `data` 合并为完整列表并追加 `batches { total, failed }`；单批请求失败或没有数据时跳过该批，全部批次失败才报错（客户端在返回条数与请求条数不一致时还会整批丢弃，本接口保留已返回的部分）。
+
+**可选参数：**
+
+`fields`：返回字段集，逗号分隔的字段名（仅字母 / 数字 / `_` / `.` / `*`），默认 `base,tagmap,extra,ipmap,authors.base`。
+
+`source`：来源，默认 `6`（智能分类链路；收藏列表补全为 `4` + `fields=base`）。
+
+`show_privilege`：是否返回版权信息，默认 `1`。
+
+`tid`：链路标识（请求头 `KG-TID`），默认 `700`。
+
+`mid` / `dfid`：设备标识，默认取 cookie，可不传。
+
+`userid`：仅用于请求头 `KG-FAKE`，默认取 cookie，可不传。
+
+响应要点：`data[]` 与请求 id 顺序对应，每项含 `__status` 与按 `fields` 返回的 `base`（`album_audio_id` / `is_publish` / `language` / `publish_date` 等）、`tagmap.genre0`（曲风位图）、`ipmap.attr0`（IP 位图）、`extra`（`bpm` / `bpm_type` 等）、`authors[].base`（`author_id` / `author_name`）。
+
+**接口地址：** `/youth/audio/extend`
+
+**调用例子：** `/youth/audio/extend?ids=32155307` 或 `/youth/audio/extend?ids=32155307,302362878`
 
 ### 概念版会员体系与听歌经验倍率速查
 
