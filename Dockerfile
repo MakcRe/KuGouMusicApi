@@ -1,22 +1,26 @@
+FROM node:lts-alpine AS deps
+
+RUN npm install -g pnpm@12
+
+WORKDIR /app
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+RUN pnpm install --prod --frozen-lockfile
+
+
 FROM node:lts-alpine
 
 RUN apk add --no-cache tini
-
-RUN corepack enable
 
 ENV NODE_ENV=production
 
 WORKDIR /app
 
-RUN chown node:node /app
-
-COPY --chown=node:node package.json pnpm-lock.yaml ./
+COPY --chown=node:node --from=deps /app/node_modules ./node_modules
+COPY --chown=node:node . ./
 
 USER node
-
-RUN pnpm install --prod --frozen-lockfile
-
-COPY --chown=node:node . ./
 
 EXPOSE 3000
 
