@@ -101,15 +101,40 @@ const buildVideoBarrageListConfig = (params = {}) => {
   });
 };
 
+// 清洗图片评论条目：仅保留可公开展示的字段，限制最多 9 张
+const normalizeCommentImages = (images) => {
+  if (!Array.isArray(images)) return [];
+  return images
+    .slice(0, 9)
+    .map((image) => {
+      if (!image || typeof image !== 'object' || Array.isArray(image)) return null;
+      const url = typeof image.url === 'string' ? image.url.trim() : '';
+      if (!url || !/^https?:\/\//i.test(url)) return null;
+      const width = Number(image.width);
+      const height = Number(image.height);
+      return {
+        url,
+        ...(Number.isFinite(width) && width > 0 ? { width: Math.round(width) } : {}),
+        ...(Number.isFinite(height) && height > 0 ? { height: Math.round(height) } : {}),
+        mark: 1,
+        scalable: true,
+      };
+    })
+    .filter(Boolean);
+};
+
 const buildCommentSendConfig = (params = {}, code) => {
   const { clienttime, mid, token, userid, dfid, uuid } = getIdentity(params);
-  const contentData = compact({
-    content: params.content,
-    album_audio_id: firstValue(params.mixsongid, params.album_audio_id),
-    title: params.title,
-    extdata: params.content_extdata,
-    images: Array.isArray(params.images) ? params.images : [],
-  });
+  // content 即使为空也必须保留字段（纯图片评论），images 始终带数组
+  const contentData = {
+    content: typeof params.content === 'string' ? params.content : '',
+    ...compact({
+      album_audio_id: firstValue(params.mixsongid, params.album_audio_id),
+      title: params.title,
+      extdata: params.content_extdata,
+    }),
+    images: normalizeCommentImages(params.images),
+  };
   const data = JSON.stringify({ data: contentData });
 
   return commentRequestConfig(
@@ -246,6 +271,7 @@ module.exports = {
   VIDEO_BARRAGE_CODE,
   firstValue,
   badRequest,
+  normalizeCommentImages,
   buildSongBarrageListConfig,
   buildVideoBarrageListConfig,
   buildCommentSendConfig,

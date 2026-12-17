@@ -1506,10 +1506,32 @@ export interface CommentMusicParams extends PaginatedParams {
   show_hotword_list?: 0 | 1;
 }
 
+/** 评论图片条目；url 可先通过 /comment/image/upload 上传获得 */
+export interface CommentImage {
+  /** 图片地址（必选） */
+  url: string;
+  /** 图片宽度 */
+  width?: number;
+  /** 图片高度 */
+  height?: number;
+  /** 图片类型标记，普通静态图片为 1 */
+  mark?: number;
+  /** 是否可缩放 */
+  scalable?: boolean;
+}
+
+/** 上传评论图片参数，imgFile 与二进制请求体二选一 */
+export interface CommentImageUploadParams extends CommonParams {
+  /** 图片 base64 / dataURL；也可用 Content-Type: application/octet-stream 直接传二进制请求体 */
+  imgFile?: string;
+}
+
 /** 发送普通歌曲评论参数，mixsongid 与 special_id 至少传入一个 */
 export interface CommentMusicSendParams extends CommonParams {
-  /** 评论文本（必选） */
-  content: string;
+  /** 评论文本；与 images 至少提供一项 */
+  content?: string;
+  /** 图片列表；可先调用 /comment/image/upload 获取图片 url */
+  images?: CommentImage[];
   /** 音乐 mixsongid / album_audio_id，可用于自动解析评论资源 ID */
   mixsongid?: string | number;
   /** 评论资源 special_child_id */
@@ -1542,6 +1564,36 @@ export interface SongBarrageSendParams extends CommonParams {
   mixsongid?: string | number;
   /** 歌曲显示名称 */
   name?: string;
+}
+
+/** 歌曲评论 - 新版评论主列表参数 */
+export interface CommentMusicMainParams extends PaginatedParams {
+  /** 音乐 mixsongid（必选） */
+  mixsongid: string;
+  /** 评论池 code（必选） */
+  code: string;
+  /** 歌曲 hash，传入后作为 extdata 提交 */
+  hash?: string;
+  /** 评论标签，默认 5 */
+  tag?: string | number;
+  /** 是否返回分类列表：0 = 不返回，1 = 返回 */
+  show_classify?: 0 | 1;
+  /** 是否返回热词：0 = 不返回，1 = 返回 */
+  show_hotword_list?: 0 | 1;
+  /** 是否返回评论图片：0 = 不返回，1 = 返回，默认 1 */
+  ret_images?: 0 | 1;
+}
+
+/** 歌曲评论排行参数（点赞排行 / 最新评论） */
+export interface CommentRankParams extends PaginatedParams {
+  /** 音乐 mixsongid（必选） */
+  mixsongid: string;
+  /** 歌曲 hash，提交给 extdata 与 schash（必选） */
+  hash: string;
+  /** 评论池 code（必选） */
+  code: string;
+  /** 是否返回评论图片：0 = 不返回，1 = 返回，默认 1 */
+  ret_images?: 0 | 1;
 }
 
 /** 歌曲评论 - 根据分类返回参数 */
@@ -1612,8 +1664,10 @@ export interface CommentPlaylistParams extends PaginatedParams {
 export interface CommentPlaylistSendParams extends CommonParams {
   /** 歌单 global_collection_id（必选） */
   id: string;
-  /** 评论文本（必选） */
-  content: string;
+  /** 评论文本；与 images 至少提供一项 */
+  content?: string;
+  /** 图片列表；可先调用 /comment/image/upload 获取图片 url */
+  images?: CommentImage[];
   /** 歌单名称；不传时尝试从评论列表解析 */
   name?: string;
 }
@@ -1632,8 +1686,10 @@ export interface CommentAlbumParams extends PaginatedParams {
 export interface CommentAlbumSendParams extends CommonParams {
   /** 专辑 id（必选） */
   id: string;
-  /** 评论文本（必选） */
-  content: string;
+  /** 评论文本；与 images 至少提供一项 */
+  content?: string;
+  /** 图片列表；可先调用 /comment/image/upload 获取图片 url */
+  images?: CommentImage[];
   /** 专辑名称；不传时尝试从评论列表解析 */
   name?: string;
 }
@@ -2804,6 +2860,12 @@ export function comment_music(params: CommentMusicParams): Promise<ApiResponse>;
 export function comment_music_send(params: CommentMusicSendParams): Promise<ApiResponse>;
 
 /**
+ * 上传评论图片（需登录）
+ * @route /comment/image/upload
+ */
+export function comment_image_upload(params: CommentImageUploadParams): Promise<ApiResponse>;
+
+/**
  * 获取歌曲弹幕（无需登录，与普通歌曲评论池分离）
  * @route /song/barrage
  */
@@ -2826,6 +2888,24 @@ export function comment_music_classify(params: CommentMusicClassifyParams): Prom
  * @route /comment/music/hotword
  */
 export function comment_music_hotword(params: CommentMusicHotwordParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌曲新版评论主列表（无需登录）
+ * @route /comment/music/main
+ */
+export function comment_music_main(params: CommentMusicMainParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌曲评论点赞排行（无需登录）
+ * @route /comment/rank/topliked
+ */
+export function comment_rank_topliked(params: CommentRankParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌曲最新评论列表（无需登录）
+ * @route /comment/rank/newest
+ */
+export function comment_rank_newest(params: CommentRankParams): Promise<ApiResponse>;
 
 /**
  * 获取楼层评论

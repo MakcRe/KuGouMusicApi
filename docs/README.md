@@ -217,6 +217,7 @@
 188. [`概念版 - 免费听（旧路由，兼容保留）`](#概念版---免费听旧路由兼容保留)
 189. [`概念版 - AI 免费听（场景取歌）`](#概念版---ai-免费听场景取歌)
 190. [`概念版 - AI 免费听（红心Radio / 小众Radio 取歌）`](#概念版---ai-免费听红心radio--小众radio-取歌)
+191. [`歌曲评论-上传评论图片`](#歌曲评论-上传评论图片)
 
 ### 安装
 
@@ -3109,9 +3110,11 @@ fields: 支持多个，每个以逗号分隔，支持的值有：mkv,tags,h264,h
 
 **必选参数：**
 
-`content`：评论文本
-
 `mixsongid` / `special_id`：至少传入一个。推荐传 `mixsongid`；直接传 `special_id` 时可同时传 `name`
+
+`content`：评论文本；与 `images` 至少提供一项
+
+`images`：图片数组，元素包含 `url`（必填）、`width`、`height`，最多 9 张；与 `content` 至少提供一项
 
 **可选参数：**
 
@@ -3128,6 +3131,26 @@ curl -X POST http://127.0.0.1:3000/comment/music/send \
 ```
 
 > 发布评论可能触发手机号验证、内容审核或账号风控。成功请求会产生真实公开内容，请勿自动重试。
+
+### 歌曲评论-上传评论图片
+
+说明：上传评论图片，需要登录。图片会上传到酷狗的 `cmtimg` 对象存储，返回可直接写入评论 `images` 字段的图片地址。支持 JPG、PNG、WebP，单张最大 10MB。
+
+**必选参数：**
+
+`imgFile`：图片 base64 / dataURL；也可使用 `Content-Type: application/octet-stream` 直接传图片二进制请求体
+
+**接口地址：** `/comment/image/upload`
+
+**调用例子：**
+
+```bash
+curl -X POST http://127.0.0.1:3000/comment/image/upload \
+  -H 'Content-Type: application/json' \
+  -d '{"cookie":"token=xxx;userid=xxx","imgFile":"data:image/png;base64,..."}'
+```
+
+上传成功后会返回 `data.url`，再将其作为评论 `images` 数组中的 `url` 传入发送评论接口即可。
 
 ### 歌曲评论-根据分类返回
 
@@ -3170,6 +3193,84 @@ curl -X POST http://127.0.0.1:3000/comment/music/send \
 **接口地址：** `/comment/music/hotword`
 
 **调用例子：** `/comment/music/hotword?mixsongid=302362878&hot_word=生活`
+
+### 歌曲评论-新版评论主列表
+
+说明 : 调用此接口 , 传入音乐 mixsongid 和评论池 code 参数 , 可获得该音乐的新版评论主列表
+
+**必选参数：**
+
+`mixsongid`：音乐 mixsongid
+
+`code`： 评论池 code
+
+**可选参数：**
+
+`page`： 页码，默认为 1
+
+`pagesize`: 每页页数, 默认为 20
+
+`tag`： 评论标签，默认 5
+
+`hash`： 歌曲 hash
+
+`show_classify`： 是否返回分类列表，0 为不返回，1 为返回
+
+`show_hotword_list`：是否返回热词，0 为不返回，1 为返回
+
+`ret_images`：是否返回评论图片，默认 1
+
+**接口地址：** `/comment/music/main`
+
+**调用例子：** `/comment/music/main?mixsongid=302362878&code=你的评论池code`
+
+### 歌曲评论-点赞排行
+
+说明 : 调用此接口 , 传入音乐 mixsongid 、歌曲 hash 和评论池 code , 可获得该音乐按点赞数排序的评论列表
+
+**必选参数：**
+
+`mixsongid`：音乐 mixsongid
+
+`hash`：歌曲 hash（提交给 `extdata` 与 `schash`，也可传 `schash` 或 `extdata`）
+
+`code`： 评论池 code
+
+**可选参数：**
+
+`page`： 页码，默认为 1
+
+`pagesize`: 每页页数, 默认为 20
+
+`ret_images`：是否返回评论图片，默认 1
+
+**接口地址：** `/comment/rank/topliked`
+
+**调用例子：** `/comment/rank/topliked?mixsongid=302362878&hash=你的歌曲hash&code=你的评论池code`
+
+### 歌曲评论-最新评论
+
+说明 : 调用此接口 , 传入音乐 mixsongid 、歌曲 hash 和评论池 code , 可获得该音乐按时间倒序的最新评论列表
+
+**必选参数：**
+
+`mixsongid`：音乐 mixsongid
+
+`hash`：歌曲 hash（提交给 `extdata` 与 `schash`，也可传 `schash` 或 `extdata`）
+
+`code`： 评论池 code
+
+**可选参数：**
+
+`page`： 页码，默认为 1
+
+`pagesize`: 每页页数, 默认为 20
+
+`ret_images`：是否返回评论图片，默认 1
+
+**接口地址：** `/comment/rank/newest`
+
+**调用例子：** `/comment/rank/newest?mixsongid=302362878&hash=你的歌曲hash&code=你的评论池code`
 
 ### 楼层评论
 
@@ -3292,7 +3393,9 @@ curl -X POST http://127.0.0.1:3000/comment/music/del \
 
 `id`：歌单 `global_collection_id`
 
-`content`：评论文本
+`content`：评论文本；与 `images` 至少提供一项
+
+`images`：图片数组，元素包含 `url`（必填）、`width`、`height`，最多 9 张；与 `content` 至少提供一项
 
 **可选参数：**
 
@@ -3336,7 +3439,9 @@ curl -X POST http://127.0.0.1:3000/comment/playlist/send \
 
 `id`：专辑 ID
 
-`content`：评论文本
+`content`：评论文本；与 `images` 至少提供一项
+
+`images`：图片数组，元素包含 `url`（必填）、`width`、`height`，最多 9 张；与 `content` 至少提供一项
 
 **可选参数：**
 
