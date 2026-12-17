@@ -3171,6 +3171,78 @@ curl -X POST http://127.0.0.1:3000/comment/music/send \
 
 **调用例子：** `/comment/music/hotword?mixsongid=302362878&hot_word=生活`
 
+### 歌曲评论-新版评论主列表
+
+说明 : 调用此接口 , 传入音乐 mixsongid 和评论池 code 参数 , 可获得该音乐的新版评论主列表
+
+**必选参数：**
+
+`mixsongid`：音乐 mixsongid
+
+`code`： 评论池 code
+
+**可选参数：**
+
+`page`： 页码，默认为 1
+
+`pagesize`: 每页页数, 默认为 20
+
+`tag`： 评论标签，默认 5
+
+`hash`： 歌曲 hash
+
+`show_classify`： 是否返回分类列表，0 为不返回，1 为返回
+
+`show_hotword_list`：是否返回热词，0 为不返回，1 为返回
+
+**接口地址：** `/comment/music/main`
+
+**调用例子：** `/comment/music/main?mixsongid=302362878&code=你的评论池code`
+
+### 歌曲评论-点赞排行
+
+说明 : 调用此接口 , 传入音乐 mixsongid 、歌曲 hash 和评论池 code , 可获得该音乐按点赞数排序的评论列表
+
+**必选参数：**
+
+`mixsongid`：音乐 mixsongid
+
+`hash`：歌曲 hash（提交给 `extdata` 与 `schash`，也可传 `schash` 或 `extdata`）
+
+`code`： 评论池 code
+
+**可选参数：**
+
+`page`： 页码，默认为 1
+
+`pagesize`: 每页页数, 默认为 20
+
+**接口地址：** `/comment/rank/topliked`
+
+**调用例子：** `/comment/rank/topliked?mixsongid=302362878&hash=你的歌曲hash&code=你的评论池code`
+
+### 歌曲评论-最新评论
+
+说明 : 调用此接口 , 传入音乐 mixsongid 、歌曲 hash 和评论池 code , 可获得该音乐按时间倒序的最新评论列表
+
+**必选参数：**
+
+`mixsongid`：音乐 mixsongid
+
+`hash`：歌曲 hash（提交给 `extdata` 与 `schash`，也可传 `schash` 或 `extdata`）
+
+`code`： 评论池 code
+
+**可选参数：**
+
+`page`： 页码，默认为 1
+
+`pagesize`: 每页页数, 默认为 20
+
+**接口地址：** `/comment/rank/newest`
+
+**调用例子：** `/comment/rank/newest?mixsongid=302362878&hash=你的歌曲hash&code=你的评论池code`
+
 ### 楼层评论
 
 说明 : 调用此接口 , 传入资源 special_id 和资源类型 tid 和资源 mixsongid 参数, 可获得该资源的歌曲楼层评论

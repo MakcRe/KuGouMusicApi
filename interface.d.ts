@@ -1544,6 +1544,32 @@ export interface SongBarrageSendParams extends CommonParams {
   name?: string;
 }
 
+/** 歌曲评论 - 新版评论主列表参数 */
+export interface CommentMusicMainParams extends PaginatedParams {
+  /** 音乐 mixsongid（必选） */
+  mixsongid: string;
+  /** 评论池 code（必选） */
+  code: string;
+  /** 歌曲 hash，传入后作为 extdata 提交 */
+  hash?: string;
+  /** 评论标签，默认 5 */
+  tag?: string | number;
+  /** 是否返回分类列表：0 = 不返回，1 = 返回 */
+  show_classify?: 0 | 1;
+  /** 是否返回热词：0 = 不返回，1 = 返回 */
+  show_hotword_list?: 0 | 1;
+}
+
+/** 歌曲评论排行参数（点赞排行 / 最新评论） */
+export interface CommentRankParams extends PaginatedParams {
+  /** 音乐 mixsongid（必选） */
+  mixsongid: string;
+  /** 歌曲 hash，提交给 extdata 与 schash（必选） */
+  hash: string;
+  /** 评论池 code（必选） */
+  code: string;
+}
+
 /** 歌曲评论 - 根据分类返回参数 */
 export interface CommentMusicClassifyParams extends PaginatedParams {
   /** 音乐 mixsongid（必选） */
@@ -2826,6 +2852,24 @@ export function comment_music_classify(params: CommentMusicClassifyParams): Prom
  * @route /comment/music/hotword
  */
 export function comment_music_hotword(params: CommentMusicHotwordParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌曲新版评论主列表（无需登录）
+ * @route /comment/music/main
+ */
+export function comment_music_main(params: CommentMusicMainParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌曲评论点赞排行（无需登录）
+ * @route /comment/rank/topliked
+ */
+export function comment_rank_topliked(params: CommentRankParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌曲最新评论列表（无需登录）
+ * @route /comment/rank/newest
+ */
+export function comment_rank_newest(params: CommentRankParams): Promise<ApiResponse>;
 
 /**
  * 获取楼层评论
