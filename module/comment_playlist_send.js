@@ -1,9 +1,10 @@
 // 发送歌单评论
 const commentPlaylist = require('./comment_playlist');
-const { PLAYLIST_COMMENT_CODE, firstValue, badRequest, buildCommentSendConfig, extractResolvedResource } = require('./_comment');
+const { PLAYLIST_COMMENT_CODE, firstValue, badRequest, normalizeCommentImages, buildCommentSendConfig, extractResolvedResource } = require('./_comment');
 
 module.exports = async (params, useAxios) => {
-  if (!`${params.content || ''}`.trim()) {
+  const images = normalizeCommentImages(params.images);
+  if (!`${params.content || ''}`.trim() && images.length === 0) {
     return badRequest('content 不能为空');
   }
 
@@ -22,6 +23,7 @@ module.exports = async (params, useAxios) => {
     buildCommentSendConfig(
       {
         ...params,
+        images,
         special_id: playlistId,
         name,
       },

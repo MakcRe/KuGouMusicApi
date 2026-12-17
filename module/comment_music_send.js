@@ -1,9 +1,10 @@
 // 发送普通歌曲评论（code=fc4...，与歌曲弹幕池分离）
 const commentMusic = require('./comment_music');
-const { SONG_COMMENT_CODE, firstValue, badRequest, buildCommentSendConfig, extractResolvedResource } = require('./_comment');
+const { SONG_COMMENT_CODE, firstValue, badRequest, normalizeCommentImages, buildCommentSendConfig, extractResolvedResource } = require('./_comment');
 
 module.exports = async (params, useAxios) => {
-  if (!`${params.content || ''}`.trim()) {
+  const images = normalizeCommentImages(params.images);
+  if (!`${params.content || ''}`.trim() && images.length === 0) {
     return badRequest('content 不能为空');
   }
 
@@ -26,6 +27,7 @@ module.exports = async (params, useAxios) => {
     buildCommentSendConfig(
       {
         ...params,
+        images,
         special_id: specialId,
         mixsongid,
         name,
