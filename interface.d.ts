@@ -1219,6 +1219,14 @@ export interface ArtistAuthorParams extends CommonParams {
   query?: string;
 }
 
+/** 歌手歌曲热词参数 */
+export interface ArtistSongHotwordParams extends CommonParams {
+  /** 歌手 id（必选） */
+  singer_id?: string;
+  /** 歌手 id（兼容 singer_id） */
+  id?: string;
+}
+
 /** 获取歌手专辑参数 */
 export interface ArtistAlbumsParams extends PaginatedParams {
   /** 歌手 id（必选） */
@@ -2712,6 +2720,12 @@ export function artist_memory_listened(params: ArtistMemoryListenedParams): Prom
  * @route /artist/author
  */
 export function artist_author(params: ArtistAuthorParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手歌曲热词
+ * @route /artist/song/hotword
+ */
+export function artist_song_hotword(params: ArtistSongHotwordParams): Promise<ApiResponse>;
 
 /**
  * 获取歌手专辑
