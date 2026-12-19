@@ -2682,6 +2682,40 @@ curl -X POST "http://127.0.0.1:3000/personal/fm?timestamp=1691256061923" \
 
 **调用例子：** `/artist/info?singerid=5826`、`/artist/info?id=5826`
 
+### 获取歌手记忆（听歌足迹）
+
+说明 : 调用此接口 , 传入歌手 id, 可获取当前登录账号与指定歌手的听歌记忆数据（歌手信息、粉丝数、听歌占比、听歌次数与时长、歌曲列表等）。需登录 Cookie。
+
+**必选参数：**
+
+`singer_id`： 歌手 id（也兼容 `id`）
+
+**可选参数：**
+
+`page_size`： 歌曲列表返回数量，默认 50（也兼容 `pagesize`）
+
+**接口地址：** `/artist/memory`
+
+**调用例子：** `/artist/memory?singer_id=5826`、`/artist/memory?id=5826`
+
+### 获取歌手记忆歌曲列表
+
+说明 : 调用此接口 , 传入歌手 id, 可获取指定歌手的歌曲列表及当前登录账号的 `listened` 收听标记。需登录 Cookie。
+
+**必选参数：**
+
+`singer_id`： 歌手 id（也兼容 `id`）
+
+**可选参数：**
+
+`page`： 页码，默认 1
+
+`page_size`： 每页条数，默认 50（也兼容 `pagesize`）
+
+**接口地址：** `/artist/memory/listened`
+
+**调用例子：** `/artist/memory/listened?singer_id=5826&page=1&page_size=50`
+
 ### 获取歌手专辑
 
 说明 : 调用此接口 , 传入歌手 id, 可获得歌手专辑

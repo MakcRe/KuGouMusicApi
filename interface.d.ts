@@ -1181,6 +1181,32 @@ export interface ArtistInfoParams extends CommonParams {
   with_res_tag?: number | string;
 }
 
+/** 歌手记忆（听歌足迹）参数 */
+export interface ArtistMemoryParams extends CommonParams {
+  /** 歌手 id（必选） */
+  singer_id?: string;
+  /** 歌手 id（兼容 singer_id） */
+  id?: string;
+  /** 歌曲列表返回数量，默认 50 */
+  page_size?: number | string;
+  /** 兼容 page_size 写法 */
+  pagesize?: number | string;
+}
+
+/** 歌手记忆歌曲详细列表参数 */
+export interface ArtistMemoryListenedParams extends CommonParams {
+  /** 歌手 id（必选） */
+  singer_id?: string;
+  /** 歌手 id（兼容 singer_id） */
+  id?: string;
+  /** 页码，默认 1 */
+  page?: number;
+  /** 每页条数，默认 50 */
+  page_size?: number | string;
+  /** 兼容 page_size 写法 */
+  pagesize?: number | string;
+}
+
 /** 获取歌手专辑参数 */
 export interface ArtistAlbumsParams extends PaginatedParams {
   /** 歌手 id（必选） */
@@ -2656,6 +2682,18 @@ export function artist_detail(params: ArtistDetailParams): Promise<ApiResponse>;
  * @route /artist/info
  */
 export function artist_info(params: ArtistInfoParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手记忆（听歌足迹，需登录）
+ * @route /artist/memory
+ */
+export function artist_memory(params: ArtistMemoryParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手记忆歌曲详细列表（需登录）
+ * @route /artist/memory/listened
+ */
+export function artist_memory_listened(params: ArtistMemoryListenedParams): Promise<ApiResponse>;
 
 /**
  * 获取歌手专辑
