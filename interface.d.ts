@@ -654,6 +654,32 @@ export interface AlbumSongsParams extends PaginatedParams {
   id: string;
 }
 
+/** 专辑详情与歌曲列表（新版聚合）参数 */
+export interface AlbumAudiosParams extends PaginatedParams {
+  /** 专辑 id（必选） */
+  album_id?: string;
+  /** 专辑 id（兼容 album_id） */
+  id?: string;
+  /** 是否已购买，默认 0 */
+  is_buy?: number | string;
+  /** 地区码，默认 1 */
+  area_code?: number | string;
+  /** 是否返回专辑信息，默认 1 */
+  show_album_info?: number | string;
+  /** 是否返回专辑标签，默认 1 */
+  show_album_tags?: number | string;
+  /** 是否返回短简介 v2，默认 1 */
+  show_short_intro_v2?: number | string;
+  /** 是否返回动态封面，默认 1 */
+  show_dycover?: number | string;
+  /** 是否返回古典作者，默认 1 */
+  show_classical_author?: number | string;
+  /** 是否返回专辑音频总时长，默认 1 */
+  show_album_audios_timelength?: number | string;
+  /** 是否返回奖项，默认 1 */
+  show_awards?: number | string;
+}
+
 /** 唱片店参数 */
 export interface AlbumShopParams extends CommonParams {}
 
@@ -1137,6 +1163,84 @@ export interface ArtistListsParams extends CommonParams {
 export interface ArtistDetailParams extends CommonParams {
   /** 歌手 id（必选） */
   id: string;
+}
+
+/** 获取歌手详情（新版）参数 */
+export interface ArtistInfoParams extends CommonParams {
+  /** 歌手 id（必选） */
+  singerid?: string;
+  /** 歌手 id（兼容 singerid） */
+  id?: string;
+  /** 接口版本，默认 1 */
+  version?: number | string;
+  /** 是否返回月/年听众数，默认 1 */
+  with_listener_index?: number | string;
+  /** 是否返回详细简介，默认 1 */
+  with_long_intro?: number | string;
+  /** 是否返回资源标签，默认 0 */
+  with_res_tag?: number | string;
+}
+
+/** 歌手记忆（听歌足迹）参数 */
+export interface ArtistMemoryParams extends CommonParams {
+  /** 歌手 id（必选） */
+  singer_id?: string;
+  /** 歌手 id（兼容 singer_id） */
+  id?: string;
+  /** 歌曲列表返回数量，默认 50 */
+  page_size?: number | string;
+  /** 兼容 page_size 写法 */
+  pagesize?: number | string;
+}
+
+/** 歌手记忆歌曲详细列表参数 */
+export interface ArtistMemoryListenedParams extends CommonParams {
+  /** 歌手 id（必选） */
+  singer_id?: string;
+  /** 歌手 id（兼容 singer_id） */
+  id?: string;
+  /** 页码，默认 1 */
+  page?: number;
+  /** 每页条数，默认 50 */
+  page_size?: number | string;
+  /** 兼容 page_size 写法 */
+  pagesize?: number | string;
+}
+
+/** 获取歌手主页详情参数 */
+export interface ArtistAuthorParams extends CommonParams {
+  /** 歌手 id，多个以逗号分隔（必选，兼容 author_id） */
+  id?: string;
+  /** 歌手 id（兼容 id） */
+  author_id?: string;
+  /** 用户 id，默认取 cookie.userid */
+  userid?: number | string;
+  /** 查询场景，默认 authorPage */
+  query?: string;
+}
+
+/** 歌手歌曲热词参数 */
+export interface ArtistSongHotwordParams extends CommonParams {
+  /** 歌手 id（必选） */
+  singer_id?: string;
+  /** 歌手 id（兼容 singer_id） */
+  id?: string;
+}
+
+/** 歌手歌曲热词-歌曲列表参数 */
+export interface ArtistSongHotwordSongsParams extends CommonParams {
+  /** 歌手 id（必选） */
+  singer_id?: string;
+  /** 歌手 id（兼容 singer_id） */
+  id?: string;
+  /** 热词（必选） */
+  word: string;
+  /** 页码，默认 1 */
+  page?: number;
+  /** 每页条数，默认 100，最大 100（兼容 page_size） */
+  pagesize?: number | string;
+  /** 兼容 pagesize 写法 */
+  page_size?: number | string;
 }
 
 /** 获取歌手专辑参数 */
@@ -1921,6 +2025,46 @@ export interface SongRankingFilterParams extends PaginatedParams {
 }
 
 // ============================================================
+//  请求参数类型 —— 酷狗音乐指数
+// ============================================================
+
+/** 酷狗音乐指数-基础数据参数 */
+export interface SongExponentParams extends CommonParams {
+  /** 歌曲 mixsongid（必选，兼容 album_audio_id） */
+  mixsongid?: string;
+  /** 歌曲 album_audio_id（兼容 mixsongid） */
+  album_audio_id?: string;
+  /** 场景 id，默认 0 */
+  scid?: number | string;
+}
+
+/** 酷狗音乐指数-榜单数据参数 */
+export interface SongExponentRankParams extends CommonParams {
+  /** 歌曲 album_audio_id/mixsongid（必选，兼容 mixsongid） */
+  album_audio_id?: string;
+  /** 歌曲 mixsongid（兼容 album_audio_id） */
+  mixsongid?: string;
+  /** 是否获取全部榜单，默认 1 */
+  is_get_all?: number | string;
+  /** 自定义统计项 key，默认 song_kg_rank_cn_style */
+  stats_keys?: string;
+  /** 用户 id，默认取 cookie.userid */
+  userid?: number | string;
+}
+
+/** 酷狗音乐指数-历史趋势参数 */
+export interface SongExponentTrendParams extends CommonParams {
+  /** 歌曲 mixsongid（必选，兼容 album_audio_id） */
+  mixsongid?: string;
+  /** 歌曲 album_audio_id（兼容 mixsongid） */
+  album_audio_id?: string;
+  /** 查询最近天数，默认 30 */
+  lastday?: number | string;
+  /** 用户 id，默认取 cookie.userid */
+  userid?: number | string;
+}
+
+// ============================================================
 //  服务器 & 工具类型
 // ============================================================
 
@@ -2295,6 +2439,12 @@ export function album_detail(params: AlbumDetailParams): Promise<ApiResponse>;
 export function album_songs(params: AlbumSongsParams): Promise<ApiResponse>;
 
 /**
+ * 获取专辑详情与歌曲列表（新版聚合接口）
+ * @route /album/audios
+ */
+export function album_audios(params: AlbumAudiosParams): Promise<ApiResponse>;
+
+/**
  * 获取唱片店分类数据
  * @route /zhuanjidata/v3/album_shop_v2/get_classify_data
  */
@@ -2602,6 +2752,42 @@ export function artist_lists(params?: ArtistListsParams): Promise<ApiResponse>;
  * @route /artist/detail
  */
 export function artist_detail(params: ArtistDetailParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手详情（新版，含听众数、mix_intro 等字段）
+ * @route /artist/info
+ */
+export function artist_info(params: ArtistInfoParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手记忆（听歌足迹，需登录）
+ * @route /artist/memory
+ */
+export function artist_memory(params: ArtistMemoryParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手记忆歌曲详细列表（需登录）
+ * @route /artist/memory/listened
+ */
+export function artist_memory_listened(params: ArtistMemoryListenedParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手主页详情（含合作歌手、星座、短简介等）
+ * @route /artist/author
+ */
+export function artist_author(params: ArtistAuthorParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手歌曲热词
+ * @route /artist/song/hotword
+ */
+export function artist_song_hotword(params: ArtistSongHotwordParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手歌曲热词-歌曲列表
+ * @route /artist/song/hotword/songs
+ */
+export function artist_song_hotword_songs(params: ArtistSongHotwordSongsParams): Promise<ApiResponse>;
 
 /**
  * 获取歌手专辑
@@ -3150,6 +3336,28 @@ export function song_ranking(params: SongRankingParams): Promise<ApiResponse>;
  * @route /song/ranking/filter
  */
 export function song_ranking_filter(params: SongRankingFilterParams): Promise<ApiResponse>;
+
+// ============================================================
+//  导出函数 —— 酷狗音乐指数
+// ============================================================
+
+/**
+ * 获取酷狗音乐指数-基础数据（歌曲指数、排名、累计听众等）
+ * @route /song/exponent
+ */
+export function song_exponent(params: SongExponentParams): Promise<ApiResponse>;
+
+/**
+ * 获取酷狗音乐指数-榜单数据（歌曲各榜单上榜记录）
+ * @route /song/exponent/rank
+ */
+export function song_exponent_rank(params: SongExponentRankParams): Promise<ApiResponse>;
+
+/**
+ * 获取酷狗音乐指数-历史趋势（按天指数变化）
+ * @route /song/exponent/trend
+ */
+export function song_exponent_trend(params: SongExponentTrendParams): Promise<ApiResponse>;
 
 // ============================================================
 //  导出函数 —— 服务器管理（来自 server 模块）

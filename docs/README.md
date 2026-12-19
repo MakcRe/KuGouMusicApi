@@ -1511,6 +1511,42 @@ ID。
 
 **调用例子：** `/album/songs?id=10729818`
 
+### 专辑详情与歌曲列表（新版）
+
+说明：调用此接口，传入专辑 id 可一次性获取专辑详情与歌曲列表（新版 union 聚合接口，包含 `album_tags`、`short_intro_v2`、`style_tag`、`album_audios_timelength`、`ipmap` 等新字段）。
+
+**必选参数：**
+
+`album_id`: 专辑 id（也兼容 `id`）
+
+**可选参数：**
+
+`page`: 页码，默认为 1
+
+`pagesize`: 每页页数，默认为 50
+
+`is_buy`: 是否已购买，默认为 0
+
+`area_code`: 地区码，默认为 1
+
+`show_album_info`: 是否返回专辑信息，默认为 1
+
+`show_album_tags`: 是否返回专辑标签，默认为 1
+
+`show_short_intro_v2`: 是否返回短简介 v2，默认为 1
+
+`show_dycover`: 是否返回动态封面，默认为 1
+
+`show_classical_author`: 是否返回古典作者，默认为 1
+
+`show_album_audios_timelength`: 是否返回专辑音频总时长，默认为 1
+
+`show_awards`: 是否返回奖项，默认为 1
+
+**接口地址：** `/album/audios`
+
+**调用例子：** `/album/audios?album_id=973684`
+
 ### 专辑动态封面
 
 说明 : 调用此接口，传入专辑音乐 id 可获取该专辑的动态封面（短视频）信息.
@@ -2623,6 +2659,112 @@ curl -X POST "http://127.0.0.1:3000/personal/fm?timestamp=1691256061923" \
 **接口地址：** `/artist/detail`
 
 **调用例子：** `/artist/detail?id=6539`
+
+### 获取歌手详情（新版）
+
+说明 : 调用此接口 , 传入歌手 id, 可获得更完整的歌手信息，额外包含月/年听众数（`month_listener`、`year_listener`、`month_listener_list`）、富文本简介 `mix_intro`、身份标签 `identity`、作品统计等字段。
+
+**必选参数：**
+
+`singerid`： 歌手 id（也兼容 `id`）
+
+**可选参数：**
+
+`version`： 接口版本，默认 1
+
+`with_listener_index`： 是否返回听众数，默认 1
+
+`with_long_intro`： 是否返回详细简介，默认 1
+
+`with_res_tag`： 默认 0
+
+**接口地址：** `/artist/info`
+
+**调用例子：** `/artist/info?singerid=5826`、`/artist/info?id=5826`
+
+### 获取歌手主页详情
+
+说明 : 调用此接口 , 传入歌手 id, 可获取歌手基础资料（含 `identity`、`birthday`）、外号/短简介/风格/等级、星座/出道信息以及合作歌手列表（`author_cooperate`、`cooperate_author_total`）。该接口的 Web 抓包使用 Web 签名，同一接口同样支持 Android 签名。
+
+**必选参数：**
+
+`id`： 歌手 id，多个以逗号分隔（也兼容 `author_id`）
+
+**可选参数：**
+
+`userid`： 用户 id，默认取 cookie 中的 userid
+
+`query`： 查询场景，默认 `authorPage`
+
+**接口地址：** `/artist/author`
+
+**调用例子：** `/artist/author?id=5826`、`/artist/author?id=5826,149624`
+
+### 歌手歌曲热词
+
+说明 : 调用此接口 , 传入歌手 id, 可获取该歌手歌曲中的热词（歌词高频词）列表。
+
+**必选参数：**
+
+`singer_id`： 歌手 id（也兼容 `id`）
+
+**接口地址：** `/artist/song/hotword`
+
+**调用例子：** `/artist/song/hotword?singer_id=5826`、`/artist/song/hotword?id=5826`
+
+### 歌手歌曲热词-歌曲列表
+
+说明 : 调用此接口 , 传入歌手 id 和热词, 可获取包含该热词的歌手歌曲列表（分页，`pagesize` 上限 100）。
+
+**必选参数：**
+
+`singer_id`： 歌手 id（也兼容 `id`）
+
+`word`： 热词
+
+**可选参数：**
+
+`page`： 页码，默认 1
+
+`pagesize`： 每页条数，默认 100，最大 100（也兼容 `page_size`）
+
+**接口地址：** `/artist/song/hotword/songs`
+
+**调用例子：** `/artist/song/hotword/songs?singer_id=5826&word=世界&page=1&pagesize=100`
+
+### 获取歌手记忆（听歌足迹）
+
+说明 : 调用此接口 , 传入歌手 id, 可获取当前登录账号与指定歌手的听歌记忆数据（歌手信息、粉丝数、听歌占比、听歌次数与时长、歌曲列表等）。需登录 Cookie。
+
+**必选参数：**
+
+`singer_id`： 歌手 id（也兼容 `id`）
+
+**可选参数：**
+
+`page_size`： 歌曲列表返回数量，默认 50（也兼容 `pagesize`）
+
+**接口地址：** `/artist/memory`
+
+**调用例子：** `/artist/memory?singer_id=5826`、`/artist/memory?id=5826`
+
+### 获取歌手记忆歌曲列表
+
+说明 : 调用此接口 , 传入歌手 id, 可获取指定歌手的歌曲列表及当前登录账号的 `listened` 收听标记。需登录 Cookie。
+
+**必选参数：**
+
+`singer_id`： 歌手 id（也兼容 `id`）
+
+**可选参数：**
+
+`page`： 页码，默认 1
+
+`page_size`： 每页条数，默认 50（也兼容 `pagesize`）
+
+**接口地址：** `/artist/memory/listened`
+
+**调用例子：** `/artist/memory/listened?singer_id=5826&page=1&page_size=50`
 
 ### 获取歌手专辑
 
@@ -3784,6 +3926,56 @@ curl -X POST http://127.0.0.1:3000/comment/album/send \
 **接口地址：** `/song/ranking/filter`
 
 **调用例子：** `/song/ranking/filter?album_audio_id=32155307`
+
+### 酷狗音乐指数-基础数据
+
+说明：调用此接口，传入歌曲 mixsongid，可获取歌曲指数、指数排名、累计听众等基础数据（包含 `rank`、`rank_diff`、`exponent`、`exponent_diff`、`listener_num`、`listener_num_incr`、`date` 等字段）。
+
+**必选参数：**
+
+`mixsongid`： 歌曲 mixsongid/album_audio_id（也兼容 `album_audio_id`）
+
+**可选参数：**
+
+`scid`： 场景 id，默认 0
+
+**接口地址：** `/song/exponent`
+
+**调用例子：** `/song/exponent?mixsongid=312274678`、`/song/exponent?album_audio_id=312274678`
+
+### 酷狗音乐指数-榜单数据
+
+说明：调用此接口，传入歌曲 album_audio_id（mixsongid），可获取该歌曲在各榜单的历史上榜记录、最高排名、上榜次数等数据（包含 `normal_list`、`custom_list`）。
+
+**必选参数：**
+
+`album_audio_id`： 歌曲 album_audio_id/mixsongid（也兼容 `mixsongid`）
+
+**可选参数：**
+
+`is_get_all`： 是否获取全部榜单，默认 1
+
+`stats_keys`： 自定义统计项 key，默认 `song_kg_rank_cn_style`
+
+**接口地址：** `/song/exponent/rank`
+
+**调用例子：** `/song/exponent/rank?album_audio_id=312274678`、`/song/exponent/rank?mixsongid=312274678`
+
+### 酷狗音乐指数-历史趋势
+
+说明：调用此接口，传入歌曲 mixsongid，可获取歌曲指数按天变化的历史趋势数据（包含 `count`、`lists`，每项含 `date` 与 `exponent`）。
+
+**必选参数：**
+
+`mixsongid`： 歌曲 mixsongid/album_audio_id（也兼容 `album_audio_id`）
+
+**可选参数：**
+
+`lastday`： 查询最近天数，默认 30
+
+**接口地址：** `/song/exponent/trend`
+
+**调用例子：** `/song/exponent/trend?mixsongid=312274678&lastday=30`、`/song/exponent/trend?album_audio_id=312274678`
 
 ### 验证码 - 获取验证码格式
 
