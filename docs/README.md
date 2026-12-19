@@ -2712,6 +2712,26 @@ curl -X POST "http://127.0.0.1:3000/personal/fm?timestamp=1691256061923" \
 
 **调用例子：** `/artist/song/hotword?singer_id=5826`、`/artist/song/hotword?id=5826`
 
+### 歌手歌曲热词-歌曲列表
+
+说明 : 调用此接口 , 传入歌手 id 和热词, 可获取包含该热词的歌手歌曲列表（分页，`pagesize` 上限 100）。
+
+**必选参数：**
+
+`singer_id`： 歌手 id（也兼容 `id`）
+
+`word`： 热词
+
+**可选参数：**
+
+`page`： 页码，默认 1
+
+`pagesize`： 每页条数，默认 100，最大 100（也兼容 `page_size`）
+
+**接口地址：** `/artist/song/hotword/songs`
+
+**调用例子：** `/artist/song/hotword/songs?singer_id=5826&word=世界&page=1&pagesize=100`
+
 ### 获取歌手记忆（听歌足迹）
 
 说明 : 调用此接口 , 传入歌手 id, 可获取当前登录账号与指定歌手的听歌记忆数据（歌手信息、粉丝数、听歌占比、听歌次数与时长、歌曲列表等）。需登录 Cookie。

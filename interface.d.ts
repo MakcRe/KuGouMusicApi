@@ -1227,6 +1227,22 @@ export interface ArtistSongHotwordParams extends CommonParams {
   id?: string;
 }
 
+/** 歌手歌曲热词-歌曲列表参数 */
+export interface ArtistSongHotwordSongsParams extends CommonParams {
+  /** 歌手 id（必选） */
+  singer_id?: string;
+  /** 歌手 id（兼容 singer_id） */
+  id?: string;
+  /** 热词（必选） */
+  word: string;
+  /** 页码，默认 1 */
+  page?: number;
+  /** 每页条数，默认 100，最大 100（兼容 page_size） */
+  pagesize?: number | string;
+  /** 兼容 pagesize 写法 */
+  page_size?: number | string;
+}
+
 /** 获取歌手专辑参数 */
 export interface ArtistAlbumsParams extends PaginatedParams {
   /** 歌手 id（必选） */
@@ -2726,6 +2742,12 @@ export function artist_author(params: ArtistAuthorParams): Promise<ApiResponse>;
  * @route /artist/song/hotword
  */
 export function artist_song_hotword(params: ArtistSongHotwordParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手歌曲热词-歌曲列表
+ * @route /artist/song/hotword/songs
+ */
+export function artist_song_hotword_songs(params: ArtistSongHotwordSongsParams): Promise<ApiResponse>;
 
 /**
  * 获取歌手专辑
