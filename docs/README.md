@@ -3927,6 +3927,56 @@ curl -X POST http://127.0.0.1:3000/comment/album/send \
 
 **调用例子：** `/song/ranking/filter?album_audio_id=32155307`
 
+### 酷狗音乐指数-基础数据
+
+说明：调用此接口，传入歌曲 mixsongid，可获取歌曲指数、指数排名、累计听众等基础数据（包含 `rank`、`rank_diff`、`exponent`、`exponent_diff`、`listener_num`、`listener_num_incr`、`date` 等字段）。
+
+**必选参数：**
+
+`mixsongid`： 歌曲 mixsongid/album_audio_id（也兼容 `album_audio_id`）
+
+**可选参数：**
+
+`scid`： 场景 id，默认 0
+
+**接口地址：** `/song/exponent`
+
+**调用例子：** `/song/exponent?mixsongid=312274678`、`/song/exponent?album_audio_id=312274678`
+
+### 酷狗音乐指数-榜单数据
+
+说明：调用此接口，传入歌曲 album_audio_id（mixsongid），可获取该歌曲在各榜单的历史上榜记录、最高排名、上榜次数等数据（包含 `normal_list`、`custom_list`）。
+
+**必选参数：**
+
+`album_audio_id`： 歌曲 album_audio_id/mixsongid（也兼容 `mixsongid`）
+
+**可选参数：**
+
+`is_get_all`： 是否获取全部榜单，默认 1
+
+`stats_keys`： 自定义统计项 key，默认 `song_kg_rank_cn_style`
+
+**接口地址：** `/song/exponent/rank`
+
+**调用例子：** `/song/exponent/rank?album_audio_id=312274678`、`/song/exponent/rank?mixsongid=312274678`
+
+### 酷狗音乐指数-历史趋势
+
+说明：调用此接口，传入歌曲 mixsongid，可获取歌曲指数按天变化的历史趋势数据（包含 `count`、`lists`，每项含 `date` 与 `exponent`）。
+
+**必选参数：**
+
+`mixsongid`： 歌曲 mixsongid/album_audio_id（也兼容 `album_audio_id`）
+
+**可选参数：**
+
+`lastday`： 查询最近天数，默认 30
+
+**接口地址：** `/song/exponent/trend`
+
+**调用例子：** `/song/exponent/trend?mixsongid=312274678&lastday=30`、`/song/exponent/trend?album_audio_id=312274678`
+
 ### 验证码 - 获取验证码格式
 
 说明：碰到错误码 20028 时，可调用该接口获取验证码的格式。

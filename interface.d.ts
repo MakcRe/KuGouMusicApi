@@ -2025,6 +2025,46 @@ export interface SongRankingFilterParams extends PaginatedParams {
 }
 
 // ============================================================
+//  请求参数类型 —— 酷狗音乐指数
+// ============================================================
+
+/** 酷狗音乐指数-基础数据参数 */
+export interface SongExponentParams extends CommonParams {
+  /** 歌曲 mixsongid（必选，兼容 album_audio_id） */
+  mixsongid?: string;
+  /** 歌曲 album_audio_id（兼容 mixsongid） */
+  album_audio_id?: string;
+  /** 场景 id，默认 0 */
+  scid?: number | string;
+}
+
+/** 酷狗音乐指数-榜单数据参数 */
+export interface SongExponentRankParams extends CommonParams {
+  /** 歌曲 album_audio_id/mixsongid（必选，兼容 mixsongid） */
+  album_audio_id?: string;
+  /** 歌曲 mixsongid（兼容 album_audio_id） */
+  mixsongid?: string;
+  /** 是否获取全部榜单，默认 1 */
+  is_get_all?: number | string;
+  /** 自定义统计项 key，默认 song_kg_rank_cn_style */
+  stats_keys?: string;
+  /** 用户 id，默认取 cookie.userid */
+  userid?: number | string;
+}
+
+/** 酷狗音乐指数-历史趋势参数 */
+export interface SongExponentTrendParams extends CommonParams {
+  /** 歌曲 mixsongid（必选，兼容 album_audio_id） */
+  mixsongid?: string;
+  /** 歌曲 album_audio_id（兼容 mixsongid） */
+  album_audio_id?: string;
+  /** 查询最近天数，默认 30 */
+  lastday?: number | string;
+  /** 用户 id，默认取 cookie.userid */
+  userid?: number | string;
+}
+
+// ============================================================
 //  服务器 & 工具类型
 // ============================================================
 
@@ -3296,6 +3336,28 @@ export function song_ranking(params: SongRankingParams): Promise<ApiResponse>;
  * @route /song/ranking/filter
  */
 export function song_ranking_filter(params: SongRankingFilterParams): Promise<ApiResponse>;
+
+// ============================================================
+//  导出函数 —— 酷狗音乐指数
+// ============================================================
+
+/**
+ * 获取酷狗音乐指数-基础数据（歌曲指数、排名、累计听众等）
+ * @route /song/exponent
+ */
+export function song_exponent(params: SongExponentParams): Promise<ApiResponse>;
+
+/**
+ * 获取酷狗音乐指数-榜单数据（歌曲各榜单上榜记录）
+ * @route /song/exponent/rank
+ */
+export function song_exponent_rank(params: SongExponentRankParams): Promise<ApiResponse>;
+
+/**
+ * 获取酷狗音乐指数-历史趋势（按天指数变化）
+ * @route /song/exponent/trend
+ */
+export function song_exponent_trend(params: SongExponentTrendParams): Promise<ApiResponse>;
 
 // ============================================================
 //  导出函数 —— 服务器管理（来自 server 模块）
