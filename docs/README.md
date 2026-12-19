@@ -2682,6 +2682,24 @@ curl -X POST "http://127.0.0.1:3000/personal/fm?timestamp=1691256061923" \
 
 **调用例子：** `/artist/info?singerid=5826`、`/artist/info?id=5826`
 
+### 获取歌手主页详情
+
+说明 : 调用此接口 , 传入歌手 id, 可获取歌手基础资料（含 `identity`、`birthday`）、外号/短简介/风格/等级、星座/出道信息以及合作歌手列表（`author_cooperate`、`cooperate_author_total`）。该接口的 Web 抓包使用 Web 签名，同一接口同样支持 Android 签名。
+
+**必选参数：**
+
+`id`： 歌手 id，多个以逗号分隔（也兼容 `author_id`）
+
+**可选参数：**
+
+`userid`： 用户 id，默认取 cookie 中的 userid
+
+`query`： 查询场景，默认 `authorPage`
+
+**接口地址：** `/artist/author`
+
+**调用例子：** `/artist/author?id=5826`、`/artist/author?id=5826,149624`
+
 ### 获取歌手记忆（听歌足迹）
 
 说明 : 调用此接口 , 传入歌手 id, 可获取当前登录账号与指定歌手的听歌记忆数据（歌手信息、粉丝数、听歌占比、听歌次数与时长、歌曲列表等）。需登录 Cookie。

@@ -1207,6 +1207,18 @@ export interface ArtistMemoryListenedParams extends CommonParams {
   pagesize?: number | string;
 }
 
+/** 获取歌手主页详情参数 */
+export interface ArtistAuthorParams extends CommonParams {
+  /** 歌手 id，多个以逗号分隔（必选，兼容 author_id） */
+  id?: string;
+  /** 歌手 id（兼容 id） */
+  author_id?: string;
+  /** 用户 id，默认取 cookie.userid */
+  userid?: number | string;
+  /** 查询场景，默认 authorPage */
+  query?: string;
+}
+
 /** 获取歌手专辑参数 */
 export interface ArtistAlbumsParams extends PaginatedParams {
   /** 歌手 id（必选） */
@@ -2694,6 +2706,12 @@ export function artist_memory(params: ArtistMemoryParams): Promise<ApiResponse>;
  * @route /artist/memory/listened
  */
 export function artist_memory_listened(params: ArtistMemoryListenedParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手主页详情（含合作歌手、星座、短简介等）
+ * @route /artist/author
+ */
+export function artist_author(params: ArtistAuthorParams): Promise<ApiResponse>;
 
 /**
  * 获取歌手专辑
