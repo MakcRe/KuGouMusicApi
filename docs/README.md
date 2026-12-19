@@ -1511,6 +1511,42 @@ ID。
 
 **调用例子：** `/album/songs?id=10729818`
 
+### 专辑详情与歌曲列表（新版）
+
+说明：调用此接口，传入专辑 id 可一次性获取专辑详情与歌曲列表（新版 union 聚合接口，包含 `album_tags`、`short_intro_v2`、`style_tag`、`album_audios_timelength`、`ipmap` 等新字段）。
+
+**必选参数：**
+
+`album_id`: 专辑 id（也兼容 `id`）
+
+**可选参数：**
+
+`page`: 页码，默认为 1
+
+`pagesize`: 每页页数，默认为 50
+
+`is_buy`: 是否已购买，默认为 0
+
+`area_code`: 地区码，默认为 1
+
+`show_album_info`: 是否返回专辑信息，默认为 1
+
+`show_album_tags`: 是否返回专辑标签，默认为 1
+
+`show_short_intro_v2`: 是否返回短简介 v2，默认为 1
+
+`show_dycover`: 是否返回动态封面，默认为 1
+
+`show_classical_author`: 是否返回古典作者，默认为 1
+
+`show_album_audios_timelength`: 是否返回专辑音频总时长，默认为 1
+
+`show_awards`: 是否返回奖项，默认为 1
+
+**接口地址：** `/album/audios`
+
+**调用例子：** `/album/audios?album_id=973684`
+
 ### 专辑动态封面
 
 说明 : 调用此接口，传入专辑音乐 id 可获取该专辑的动态封面（短视频）信息.

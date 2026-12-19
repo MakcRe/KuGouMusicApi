@@ -654,6 +654,32 @@ export interface AlbumSongsParams extends PaginatedParams {
   id: string;
 }
 
+/** 专辑详情与歌曲列表（新版聚合）参数 */
+export interface AlbumAudiosParams extends PaginatedParams {
+  /** 专辑 id（必选） */
+  album_id?: string;
+  /** 专辑 id（兼容 album_id） */
+  id?: string;
+  /** 是否已购买，默认 0 */
+  is_buy?: number | string;
+  /** 地区码，默认 1 */
+  area_code?: number | string;
+  /** 是否返回专辑信息，默认 1 */
+  show_album_info?: number | string;
+  /** 是否返回专辑标签，默认 1 */
+  show_album_tags?: number | string;
+  /** 是否返回短简介 v2，默认 1 */
+  show_short_intro_v2?: number | string;
+  /** 是否返回动态封面，默认 1 */
+  show_dycover?: number | string;
+  /** 是否返回古典作者，默认 1 */
+  show_classical_author?: number | string;
+  /** 是否返回专辑音频总时长，默认 1 */
+  show_album_audios_timelength?: number | string;
+  /** 是否返回奖项，默认 1 */
+  show_awards?: number | string;
+}
+
 /** 唱片店参数 */
 export interface AlbumShopParams extends CommonParams {}
 
@@ -2293,6 +2319,12 @@ export function album_detail(params: AlbumDetailParams): Promise<ApiResponse>;
  * @route /album/songs
  */
 export function album_songs(params: AlbumSongsParams): Promise<ApiResponse>;
+
+/**
+ * 获取专辑详情与歌曲列表（新版聚合接口）
+ * @route /album/audios
+ */
+export function album_audios(params: AlbumAudiosParams): Promise<ApiResponse>;
 
 /**
  * 获取唱片店分类数据
