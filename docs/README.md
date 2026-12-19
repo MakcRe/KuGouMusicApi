@@ -2660,6 +2660,28 @@ curl -X POST "http://127.0.0.1:3000/personal/fm?timestamp=1691256061923" \
 
 **调用例子：** `/artist/detail?id=6539`
 
+### 获取歌手详情（新版）
+
+说明 : 调用此接口 , 传入歌手 id, 可获得更完整的歌手信息，额外包含月/年听众数（`month_listener`、`year_listener`、`month_listener_list`）、富文本简介 `mix_intro`、身份标签 `identity`、作品统计等字段。
+
+**必选参数：**
+
+`singerid`： 歌手 id（也兼容 `id`）
+
+**可选参数：**
+
+`version`： 接口版本，默认 1
+
+`with_listener_index`： 是否返回听众数，默认 1
+
+`with_long_intro`： 是否返回详细简介，默认 1
+
+`with_res_tag`： 默认 0
+
+**接口地址：** `/artist/info`
+
+**调用例子：** `/artist/info?singerid=5826`、`/artist/info?id=5826`
+
 ### 获取歌手专辑
 
 说明 : 调用此接口 , 传入歌手 id, 可获得歌手专辑

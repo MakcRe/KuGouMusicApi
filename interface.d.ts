@@ -1165,6 +1165,22 @@ export interface ArtistDetailParams extends CommonParams {
   id: string;
 }
 
+/** 获取歌手详情（新版）参数 */
+export interface ArtistInfoParams extends CommonParams {
+  /** 歌手 id（必选） */
+  singerid?: string;
+  /** 歌手 id（兼容 singerid） */
+  id?: string;
+  /** 接口版本，默认 1 */
+  version?: number | string;
+  /** 是否返回月/年听众数，默认 1 */
+  with_listener_index?: number | string;
+  /** 是否返回详细简介，默认 1 */
+  with_long_intro?: number | string;
+  /** 是否返回资源标签，默认 0 */
+  with_res_tag?: number | string;
+}
+
 /** 获取歌手专辑参数 */
 export interface ArtistAlbumsParams extends PaginatedParams {
   /** 歌手 id（必选） */
@@ -2634,6 +2650,12 @@ export function artist_lists(params?: ArtistListsParams): Promise<ApiResponse>;
  * @route /artist/detail
  */
 export function artist_detail(params: ArtistDetailParams): Promise<ApiResponse>;
+
+/**
+ * 获取歌手详情（新版，含听众数、mix_intro 等字段）
+ * @route /artist/info
+ */
+export function artist_info(params: ArtistInfoParams): Promise<ApiResponse>;
 
 /**
  * 获取歌手专辑
