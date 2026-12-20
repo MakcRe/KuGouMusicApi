@@ -3981,11 +3981,11 @@ curl -X POST http://127.0.0.1:3000/comment/album/send \
 
 说明：调用此接口，传入歌曲 mixsongid 与歌手 id，可获取播放页左侧栏关联数据（包含歌手记忆 `singer_memory`、歌曲记忆 `song_memory`、专辑、歌手勋章、VIP 成长、星光卡、实时收听数、已购音频、演唱会、听歌等级、音效推荐等）。需登录 Cookie。
 
-**必选参数：**
+**必选参数（以下至少传入一个）：**
 
-`mixsongid`： 歌曲 mixsongid/album_audio_id（也兼容 `album_audio_id`）
+`mixsongid`： 歌曲 mixsongid/album_audio_id（也兼容 `album_audio_id`），仅传该参数时可获取实时收听数等歌曲侧数据
 
-`singerid`： 歌手 id（也兼容 `singer_id`）
+`singerid`： 歌手 id（也兼容 `singer_id`），仅传该参数时可获取歌手专辑等歌手侧数据
 
 **可选参数：**
 

@@ -2070,11 +2070,11 @@ export interface SongExponentTrendParams extends CommonParams {
 
 /** 播放页侧边栏关联数据参数 */
 export interface PlayPageRelatedParams extends CommonParams {
-  /** 歌曲 mixsongid（必选，兼容 album_audio_id） */
+  /** 歌曲 mixsongid（与 singerid 至少传一个，兼容 album_audio_id） */
   mixsongid?: string;
   /** 歌曲 album_audio_id（兼容 mixsongid） */
   album_audio_id?: string;
-  /** 歌手 id（必选，兼容 singer_id） */
+  /** 歌手 id（与 mixsongid 至少传一个，兼容 singer_id） */
   singerid?: string;
   /** 歌手 id（兼容 singerid） */
   singer_id?: string;

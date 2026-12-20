@@ -25,6 +25,11 @@ module.exports = (params, useAxios) => {
     clienttime: Date.now(),
   };
 
+  // 未传入的参数不能留在 params 中：签名阶段会把 undefined 计入，而 axios 发送时会丢弃，导致签名不一致
+  Object.keys(paramsMap).forEach((key) => {
+    if (paramsMap[key] === undefined || paramsMap[key] === null) delete paramsMap[key];
+  });
+
   return useAxios({
     url: '/listeningc/play_page_left/v1/related_data',
     method: 'GET',
