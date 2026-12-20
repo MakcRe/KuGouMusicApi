@@ -3977,6 +3977,38 @@ curl -X POST http://127.0.0.1:3000/comment/album/send \
 
 **调用例子：** `/song/exponent/trend?mixsongid=312274678&lastday=30`、`/song/exponent/trend?album_audio_id=312274678`
 
+### 播放页侧边栏关联数据
+
+说明：调用此接口，传入歌曲 mixsongid 与歌手 id，可获取播放页左侧栏关联数据（包含歌手记忆 `singer_memory`、歌曲记忆 `song_memory`、专辑、歌手勋章、VIP 成长、星光卡、实时收听数、已购音频、演唱会、听歌等级、音效推荐等）。需登录 Cookie。
+
+**必选参数：**
+
+`mixsongid`： 歌曲 mixsongid/album_audio_id（也兼容 `album_audio_id`）
+
+`singerid`： 歌手 id（也兼容 `singer_id`）
+
+**可选参数：**
+
+`play_quality`： 播放音质，默认 1
+
+`quality_bit_index`： 音质比特位索引，默认 2
+
+`sound_eq_id`： 音效 id，默认 `A1`
+
+`sound_eq_type`： 音效类型，默认 1
+
+`plat`： 平台标识，默认 1
+
+`data_type`： 数据类型，默认 0
+
+`data_ver`： 数据版本，默认 3
+
+`system_return_all`： 是否返回全部系统数据，默认 1
+
+**接口地址：** `/play/page/related`
+
+**调用例子：** `/play/page/related?mixsongid=32201262&singerid=5097`、`/play/page/related?album_audio_id=32201262&singer_id=5097`
+
 ### 验证码 - 获取验证码格式
 
 说明：碰到错误码 20028 时，可调用该接口获取验证码的格式。

@@ -2065,6 +2065,46 @@ export interface SongExponentTrendParams extends CommonParams {
 }
 
 // ============================================================
+//  请求参数类型 —— 播放页
+// ============================================================
+
+/** 播放页侧边栏关联数据参数 */
+export interface PlayPageRelatedParams extends CommonParams {
+  /** 歌曲 mixsongid（必选，兼容 album_audio_id） */
+  mixsongid?: string;
+  /** 歌曲 album_audio_id（兼容 mixsongid） */
+  album_audio_id?: string;
+  /** 歌手 id（必选，兼容 singer_id） */
+  singerid?: string;
+  /** 歌手 id（兼容 singerid） */
+  singer_id?: string;
+  /** 播放音质，默认 1 */
+  play_quality?: number | string;
+  /** 音质比特位索引，默认 2 */
+  quality_bit_index?: number | string;
+  /** 音效 id，默认 A1 */
+  sound_eq_id?: string;
+  /** 音效类型，默认 1 */
+  sound_eq_type?: number | string;
+  /** 平台标识，默认 1 */
+  plat?: number | string;
+  /** 数据类型，默认 0 */
+  data_type?: number | string;
+  /** 数据版本，默认 3 */
+  data_ver?: number | string;
+  /** 是否返回全部系统数据，默认 1 */
+  system_return_all?: number | string;
+  /** 沉浸声包版本，默认 1 */
+  immerse_package_version?: number | string;
+  /** 变更版本，默认 0 */
+  change_version3?: number | string;
+  /** 变更接口版本，默认 0 */
+  change_api_version2?: number | string;
+  /** 沉浸声版本，默认 0 */
+  immerse_version1?: number | string;
+}
+
+// ============================================================
 //  服务器 & 工具类型
 // ============================================================
 
@@ -3358,6 +3398,16 @@ export function song_exponent_rank(params: SongExponentRankParams): Promise<ApiR
  * @route /song/exponent/trend
  */
 export function song_exponent_trend(params: SongExponentTrendParams): Promise<ApiResponse>;
+
+// ============================================================
+//  导出函数 —— 播放页
+// ============================================================
+
+/**
+ * 获取播放页侧边栏关联数据（歌曲记忆/歌手记忆/勋章等，需登录）
+ * @route /play/page/related
+ */
+export function play_page_related(params: PlayPageRelatedParams): Promise<ApiResponse>;
 
 // ============================================================
 //  导出函数 —— 服务器管理（来自 server 模块）
