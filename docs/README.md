@@ -2894,6 +2894,24 @@ fields: 支持多个，每个以逗号分隔，支持的值有：mkv,tags,h264,h
 
 **调用例子：** `/kmr/audio/mv?album_audio_id=32155307` `/kmr/audio/mv?album_audio_id=32155307&fields=mkv,tags`
 
+### 获取 KTV 模式背景视频
+
+说明：调用此接口，传入一个或多个歌曲 album_audio_id，可批量获取 KTV 模式使用的背景视频（MV）信息，包含歌曲信息、MV 信息、各清晰度视频 hash 与播放地址、版权权限、音频/MV 起止时间等。需登录 Cookie（`userid`、`token`）。
+
+**必选参数：**
+
+`album_audio_id`： 专辑音乐 id（album_audio_id/MixSongID），可以传多个，每个以逗号分开（也兼容 `album_audio_ids`、`mixsongid`）
+
+**可选参数：**
+
+`quality`： 视频清晰度，默认 2（对应 qhd）
+
+`video_id`： 指定视频 id，默认 0 由服务端自动匹配；无正式 MV 时返回兜底背景视频
+
+**接口地址：** `/ktv/bg/video`
+
+**调用例子：** `/ktv/bg/video?album_audio_id=64656859`、`/ktv/bg/video?album_audio_id=245296580,64656859,191425204,433486443`、`/ktv/bg/video?album_audio_id=64656859&quality=2`
+
 ### 获取视频相关信息
 
 说明 : 传入的视频的 hash, 可以获取对应的视频的相关信息
@@ -3976,6 +3994,38 @@ curl -X POST http://127.0.0.1:3000/comment/album/send \
 **接口地址：** `/song/exponent/trend`
 
 **调用例子：** `/song/exponent/trend?mixsongid=312274678&lastday=30`、`/song/exponent/trend?album_audio_id=312274678`
+
+### 播放页侧边栏关联数据
+
+说明：调用此接口，传入歌曲 mixsongid 与歌手 id，可获取播放页左侧栏关联数据（包含歌手记忆 `singer_memory`、歌曲记忆 `song_memory`、专辑、歌手勋章、VIP 成长、星光卡、实时收听数、已购音频、演唱会、听歌等级、音效推荐等）。需登录 Cookie。
+
+**必选参数（以下至少传入一个）：**
+
+`mixsongid`： 歌曲 mixsongid/album_audio_id（也兼容 `album_audio_id`），仅传该参数时可获取实时收听数等歌曲侧数据
+
+`singerid`： 歌手 id（也兼容 `singer_id`），仅传该参数时可获取歌手专辑等歌手侧数据
+
+**可选参数：**
+
+`play_quality`： 播放音质，默认 1
+
+`quality_bit_index`： 音质比特位索引，默认 2
+
+`sound_eq_id`： 音效 id，默认 `A1`
+
+`sound_eq_type`： 音效类型，默认 1
+
+`plat`： 平台标识，默认 1
+
+`data_type`： 数据类型，默认 0
+
+`data_ver`： 数据版本，默认 3
+
+`system_return_all`： 是否返回全部系统数据，默认 1
+
+**接口地址：** `/play/page/related`
+
+**调用例子：** `/play/page/related?mixsongid=32201262&singerid=5097`、`/play/page/related?album_audio_id=32201262&singer_id=5097`
 
 ### 验证码 - 获取验证码格式
 
