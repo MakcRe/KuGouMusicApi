@@ -1323,6 +1323,24 @@ export interface KmrAudioMvParams extends CommonParams {
   fields?: string;
 }
 
+/** 获取 KTV 模式背景视频参数 */
+export interface KtvBgVideoParams extends CommonParams {
+  /** 专辑音乐 id (album_audio_id/MixSongID)，多个以逗号分隔或传数组（必选） */
+  album_audio_id?: string | string[];
+  /** 专辑音乐 id（兼容 album_audio_id） */
+  album_audio_ids?: string | string[];
+  /** 歌曲 mixsongid（兼容 album_audio_id） */
+  mixsongid?: string;
+  /** 视频清晰度，默认 2（对应 qhd） */
+  quality?: number | string;
+  /** 指定视频 id，默认 0 由服务端自动选择 */
+  video_id?: number | string;
+  /** 用户 id，默认取 cookie.userid */
+  userid?: number | string;
+  /** 登录 token，默认取 cookie.token */
+  token?: string;
+}
+
 /** 获取视频相关信息参数 */
 export interface VideoPrivilegeParams extends CommonParams {
   /** 视频 hash，多个以逗号分隔（必选） */
@@ -2892,6 +2910,12 @@ export function video_url(params: VideoUrlParams): Promise<ApiResponse>;
  * @route /kmr/audio/mv
  */
 export function kmr_audio_mv(params: KmrAudioMvParams): Promise<ApiResponse>;
+
+/**
+ * 获取 KTV 模式背景视频（批量，需登录）
+ * @route /ktv/bg/video
+ */
+export function ktv_bg_video(params: KtvBgVideoParams): Promise<ApiResponse>;
 
 /**
  * 获取视频相关信息

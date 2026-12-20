@@ -2894,6 +2894,24 @@ fields: 支持多个，每个以逗号分隔，支持的值有：mkv,tags,h264,h
 
 **调用例子：** `/kmr/audio/mv?album_audio_id=32155307` `/kmr/audio/mv?album_audio_id=32155307&fields=mkv,tags`
 
+### 获取 KTV 模式背景视频
+
+说明：调用此接口，传入一个或多个歌曲 album_audio_id，可批量获取 KTV 模式使用的背景视频（MV）信息，包含歌曲信息、MV 信息、各清晰度视频 hash 与播放地址、版权权限、音频/MV 起止时间等。需登录 Cookie（`userid`、`token`）。
+
+**必选参数：**
+
+`album_audio_id`： 专辑音乐 id（album_audio_id/MixSongID），可以传多个，每个以逗号分开（也兼容 `album_audio_ids`、`mixsongid`）
+
+**可选参数：**
+
+`quality`： 视频清晰度，默认 2（对应 qhd）
+
+`video_id`： 指定视频 id，默认 0 由服务端自动匹配；无正式 MV 时返回兜底背景视频
+
+**接口地址：** `/ktv/bg/video`
+
+**调用例子：** `/ktv/bg/video?album_audio_id=64656859`、`/ktv/bg/video?album_audio_id=245296580,64656859,191425204,433486443`、`/ktv/bg/video?album_audio_id=64656859&quality=2`
+
 ### 获取视频相关信息
 
 说明 : 传入的视频的 hash, 可以获取对应的视频的相关信息
