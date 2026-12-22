@@ -40,6 +40,9 @@ const { signKey, signParams, signParamsKey, signCloudKey, signatureAndroidParams
 // ========== 概念版发现页卡片协议 ==========
 const discoveryCards = require('./discovery_cards');
 
+// ========== 概念版「我的收藏 → 智能分类」协议 ==========
+const favClassify = require('./fav_classify');
+
 // ========== 工具函数 ==========
 const { randomString, decodeLyrics, parseCookieString, cookieToJson, randomNumber, calculateMid, isUUIDv4 } = require('./util');
 
@@ -109,5 +112,8 @@ module.exports = {
   isUUIDv4,                     // 判断是否为 UUID V4
 
   // --- 概念版发现页卡片协议（参考：酷狗概念版 5.3.21 发现页推荐卡片族） ---
-  discoveryCards                // { CARD_MODULES, CARD_TITLES, DISCOVERY_CARD_LIST, buildCardSubRequest, ... }
+  discoveryCards,               // { CARD_MODULES, CARD_TITLES, DISCOVERY_CARD_LIST, buildCardSubRequest, ... }
+
+  // --- 概念版「我的收藏 → 智能分类」协议（参考：酷狗概念版 5.3.21 智能分类卡片族） ---
+  favClassify                   // { LOCAL_CIDS, isLocalCard, CLIENT_PAGE_SIZE, resolveIdentity, ... }
 };

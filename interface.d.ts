@@ -3812,3 +3812,87 @@ export interface YouthPlayhistoryGetParams extends CommonParams {
   dfid?: string;
 }
 export declare function youth_playhistory_get(params: YouthPlayhistoryGetParams): Promise<ApiResponse>;
+
+/**
+ * 概念版「我的收藏 → 智能分类」分类定义（gateway /recentcollect/classification_youth/v1/get_version，需登录）
+ * @route /youth/classify/version
+ */
+export interface YouthClassifyVersionParams extends CommonParams {
+  /** 本地已缓存的分类版本号（上次响应的 data.total_ver），默认 0 */
+  total_ver?: number | string;
+  /** 用户 ID（默认取 cookie.userid） */
+  userid?: string;
+  /** 登录令牌（默认取 cookie.token） */
+  token?: string;
+  /** 设备 mid（默认取 cookie.KUGOU_API_MID / cookie.mid） */
+  mid?: string;
+  /** 设备指纹（默认取 cookie.dfid） */
+  dfid?: string;
+}
+export declare function youth_classify_version(params: YouthClassifyVersionParams): Promise<ApiResponse>;
+
+/**
+ * 概念版「我的收藏 → 智能分类」分类歌曲（gateway /recentcollect/classification_youth/v1/get_songs，需登录）
+ * @route /youth/classify/songs
+ */
+export interface YouthClassifySongsParams extends CommonParams {
+  /** 卡片类型（分类定义里的 cid；歌手卡片为 14） */
+  cid: number | string;
+  /** 卡片名称（分类定义里的 name；歌手卡片为歌手名） */
+  name: string;
+  /** 偏移，默认 0 */
+  offset?: number | string;
+  /** 每页条数，默认 100（与客户端一致） */
+  pagesize?: number | string;
+  /** 是否按客户端行为拉取全部分页（循环到 has_more=0，单张卡片最多 199 页），默认 false；开启后 data.songs 为合并后的完整列表并追加 data.pages，任一页失败则整体失败并在错误体带回 songs / pages */
+  all?: boolean | number | string;
+  /** 用户 ID（默认取 cookie.userid） */
+  userid?: string;
+  /** 登录令牌（默认取 cookie.token） */
+  token?: string;
+  /** 设备 mid（默认取 cookie.KUGOU_API_MID / cookie.mid） */
+  mid?: string;
+  /** 设备指纹（默认取 cookie.dfid） */
+  dfid?: string;
+}
+export declare function youth_classify_songs(params: YouthClassifySongsParams): Promise<ApiResponse>;
+
+/**
+ * 概念版专辑音乐封面（智能分类卡片封面，expendablekmrcdn /v3/album_audio/cover，无需登录）
+ * @route /youth/audio/cover
+ */
+export interface YouthAudioCoverParams extends CommonParams {
+  /** 专辑音乐 id（MixSongID），客户端传入卡片首曲的 mixsongid */
+  album_audio_id: number | string;
+  /** 设备 mid（默认取 cookie.KUGOU_API_MID / cookie.mid，可不传） */
+  mid?: string;
+  /** 设备指纹（默认取 cookie.dfid，可不传） */
+  dfid?: string;
+  /** 用户 ID，仅用于请求头 KG-FAKE（默认取 cookie.userid，可不传） */
+  userid?: string;
+}
+export declare function youth_audio_cover(params: YouthAudioCoverParams): Promise<ApiResponse>;
+
+/**
+ * 概念版歌曲扩展信息（openapicdn /v1/audio/client_bg，智能分类的本地计算素材，无需登录）
+ * @route /youth/audio/extend
+ */
+export interface YouthAudioExtendParams extends CommonParams {
+  /** 歌曲 id 列表（mixsongid，数组或逗号分隔串），单批上限 50，超过自动分批串行请求；单批失败跳过并计入响应的 batches.failed */
+  ids: Array<number | string> | string;
+  /** 返回字段集（逗号分隔的字段名，仅字母 / 数字 / _ / . / *），默认 base,tagmap,extra,ipmap,authors.base */
+  fields?: string;
+  /** 来源，默认 6 */
+  source?: number | string;
+  /** 是否返回版权信息，默认 1 */
+  show_privilege?: number | string;
+  /** 链路标识（请求头 KG-TID），默认 700 */
+  tid?: number | string;
+  /** 设备 mid（默认取 cookie.KUGOU_API_MID / cookie.mid，可不传） */
+  mid?: string;
+  /** 设备指纹（默认取 cookie.dfid，可不传） */
+  dfid?: string;
+  /** 用户 ID，仅用于请求头 KG-FAKE（默认取 cookie.userid，可不传） */
+  userid?: string;
+}
+export declare function youth_audio_extend(params: YouthAudioExtendParams): Promise<ApiResponse>;
