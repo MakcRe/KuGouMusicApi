@@ -156,6 +156,167 @@
         box-shadow: 0 6px 20px rgba(108, 140, 255, 0.35);
       }
 
+      /* ========== 微信/QQ 第三方验证区域（默认隐藏） ========== */
+      .third-captcha {
+        margin-top: 24px;
+        display: none;
+      }
+
+      .third-captcha .partner-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 12px;
+      }
+
+      .third-captcha .form-group {
+        margin-bottom: 14px;
+      }
+
+      .third-captcha .verify-btn {
+        width: 100%;
+        padding: 14px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #fff;
+        background: linear-gradient(135deg, #6c8cff 0%, #a78bfa 100%);
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 8px;
+      }
+
+      .third-captcha .verify-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(108, 140, 255, 0.35);
+      }
+
+      /* verify_data 凭证串预览 */
+      .third-captcha .preview {
+        font-size: 12px;
+        color: #7c8db5;
+        background: #f7f9fc;
+        border: 1px dashed #e2e8f0;
+        border-radius: 8px;
+        padding: 8px 10px;
+        word-break: break-all;
+        margin-bottom: 14px;
+      }
+
+      .third-captcha .tips {
+        font-size: 12px;
+        color: #a0aec0;
+        line-height: 1.6;
+        margin-bottom: 14px;
+      }
+
+      /* ========== 验证方式选择区（多种验证方式并存时显示） ========== */
+      .verify-chooser {
+        margin-top: 24px;
+        display: none;
+      }
+
+      .verify-chooser .chooser-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 12px;
+      }
+
+      .verify-chooser .verify-btn {
+        width: 100%;
+        padding: 14px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #fff;
+        background: linear-gradient(135deg, #6c8cff 0%, #a78bfa 100%);
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+      }
+
+      .verify-chooser .verify-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(108, 140, 255, 0.35);
+      }
+
+      /* 已绑定的第三方账号展示（头像 + 昵称） */
+      #thirdBoundAccount {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: #4a5568;
+        background: #f7f9fc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 14px;
+      }
+
+      #thirdBoundAccount .bound-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      /* 短信验证手机号提示 */
+      .sms-phone-hint {
+        font-size: 12px;
+        color: #7c8db5;
+        margin-bottom: 12px;
+        min-height: 14px;
+      }
+
+      /* ========== 扫码获取凭证 ========== */
+      .third-captcha .qr-btn {
+        width: 100%;
+        padding: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        background: linear-gradient(135deg, #34c38f 0%, #2bb6a3 100%);
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 16px;
+      }
+
+      .third-captcha .qr-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(52, 195, 143, 0.35);
+      }
+
+      #thirdQrBox {
+        display: none;
+        text-align: center;
+        border: 1px dashed #c9d6ef;
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 16px;
+        background: #f9fbff;
+      }
+
+      #thirdQrBox img {
+        margin: 0 auto;
+        width: 180px;
+        height: 180px;
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .qr-status {
+        font-size: 13px;
+        color: #7c8db5;
+        margin: 10px 0 12px;
+        min-height: 18px;
+      }
+
       /* ========== 返回首页链接 ========== */
       .back-link {
         display: inline-flex;
@@ -200,13 +361,54 @@
       <!-- 腾讯验证码挂载容器（由 JS 动态控制显示/隐藏） -->
       <div class="captcha-box" id="captchaBox"></div>
 
+      <!-- 验证方式选择区域（服务端 v_type_list 返回多种方式时显示） -->
+      <div class="verify-chooser" id="verifyChooser">
+        <div class="chooser-title">请选择验证方式</div>
+      </div>
+
       <!-- 手机短信验证码输入区域（由 JS 动态控制显示/隐藏） -->
       <div class="sms-captcha" id="smsCaptcha">
+        <div class="sms-phone-hint" id="smsPhoneHint"></div>
         <div class="form-group">
           <label>验证码</label>
           <label for="smsCode"></label><input type="text" id="smsCode" placeholder="请输入验证码" maxlength="6" />
         </div>
         <button class="verify-btn" id="smsVerifyBtn">验证</button>
+      </div>
+
+      <!-- 微信/QQ 第三方绑定验证区域（由 JS 动态控制显示/隐藏） -->
+      <div class="third-captcha" id="thirdCaptcha">
+        <div class="partner-title">第三方账号验证 —— <span id="thirdPartnerLabel">QQ</span></div>
+        <div id="thirdBoundAccount"></div>
+        <div class="tips">
+          推荐点击下方按钮<b>扫码获取凭证</b>（自动填写全部参数）；
+          也可以手动粘贴抓包得到的授权凭证（partner=1 为 QQ，partner=2 为微信）。
+        </div>
+        <button class="qr-btn" id="thirdQrBtn" type="button">📱 扫码获取凭证（自动填写）</button>
+        <div id="thirdQrBox">
+          <img id="thirdQrImg" alt="授权二维码" style="display:none" />
+          <div class="qr-status" id="thirdQrStatus"></div>
+          <button class="qr-btn" id="thirdQrCancel" type="button" style="margin-bottom:0;">取消扫码</button>
+        </div>
+        <div class="form-group">
+          <label>openid</label>
+          <input type="text" id="thirdOpenid" placeholder="第三方授权 openid" />
+        </div>
+        <div class="form-group">
+          <label>access_token</label>
+          <input type="text" id="thirdToken" placeholder="第三方授权 access_token" />
+        </div>
+        <div class="form-group">
+          <label>third_appid（可选）</label>
+          <input type="text" id="thirdAppid" placeholder="留空自动使用酷狗内置 appid" />
+        </div>
+        <div class="form-group" id="thirdCodeGroup">
+          <label>third_code（微信授权 code，可选）</label>
+          <input type="text" id="thirdCode" placeholder="微信授权 code" />
+        </div>
+        <label style="display:block;font-size:13px;font-weight:500;color:#4a5568;margin-bottom:8px;">verify_data 预览</label>
+        <div class="preview" id="thirdPreview"></div>
+        <button class="verify-btn" id="thirdVerifyBtn">验证</button>
       </div>
 
       <!-- 返回首页链接 -->
@@ -244,6 +446,9 @@
       const smsCaptcha = document.getElementById('smsCaptcha'); // 短信验证码区域
       const smsCode = document.getElementById('smsCode'); // 短信验证码输入框
       const smsVerifyBtn = document.getElementById('smsVerifyBtn'); // 短信验证按钮
+      const thirdCaptcha = document.getElementById('thirdCaptcha'); // 微信/QQ 第三方验证区域
+      const thirdVerifyBtn = document.getElementById('thirdVerifyBtn'); // 第三方验证按钮
+      const verifyChooser = document.getElementById('verifyChooser'); // 验证方式选择区域
 
       /**
        * 根据 id 获取 DOM 元素的简写函数
@@ -348,10 +553,18 @@
               sessionid = verifyInfo.data.sessionid; // 验证会话 ID
               const txappid = verifyInfo.data.txappid; // 腾讯验证码应用 ID
               const business = verifyInfo.data.business; // 业务标识
-              const v_type = verifyInfo.data.v_type; // 验证类型（23=腾讯验证码，32=手机验证码）
+              const v_type = verifyInfo.data.v_type; // 默认验证类型（23=腾讯验证码，32=手机验证码，16/24/35=QQ 绑定验证，18/25/37=微信绑定验证）
+              // v_type_list：服务端返回的全部可用验证方式（可与 v_type 不同），
+              // 如 [32, 18] = 短信验证 或 微信绑定验证，与官方 H5 一致由用户选择；
+              // extinfo.pid_1 / pid_36 携带已绑定 QQ/微信账号的头像与昵称
+              const vTypeList = (verifyInfo.data && verifyInfo.data.v_type_list) || [];
+              const extinfo = (verifyInfo.data && verifyInfo.data.extinfo) || {};
+              // vde=1 时，验证成功后重试登录需附带 VerifyData 头（由 /login 的 verify_data 参数生成）
+              const vde = (verifyInfo.data && verifyInfo.data.vde) || 0;
 
-              if (v_type === 23) {
-                // ===== 腾讯图形验证码流程（v_type=23） =====
+              // ===== 各验证方式启动函数（对应官方 H5 各验证组件） =====
+              const startSliderVerify = function (vt) {
+                // 腾讯图形验证码流程（v_type=23）
                 // 显示验证码容器，隐藏短信验证码区域
                 captchaBox.style.display = 'block';
                 smsCaptcha.style.display = 'none';
@@ -380,7 +593,7 @@
 
                         // 第三步：将验证码结果提交到服务端进行校验
                         fetch(
-                          `/verify/user/info?eventid=${loginPromise.ssaCode}&v_type=${v_type}&verifycode=${encodeURIComponent(
+                          `/verify/user/info?eventid=${loginPromise.ssaCode}&v_type=${vt}&verifycode=${encodeURIComponent(
                             a
                           )}&sid=${encodeURIComponent(sid)}&edt=${encodeURIComponent(edt)}`,
                           {
@@ -409,11 +622,20 @@
                   console.log('Captcha initialized:', captcha);
                   captcha.show(); // 弹出验证码窗口
                 });
-              } else if (v_type === 32) {
-                // ===== 手机短信验证码流程（v_type=32） =====
-                // 隐藏腾讯验证码容器，显示短信验证码输入区域
+              };
+
+              const startSmsVerify = function (vt) {
+                // 手机短信验证码流程（v_type=32）
+                // 隐藏其他区域，显示短信验证码输入区域
                 captchaBox.style.display = 'none';
+                thirdCaptcha.style.display = 'none';
                 smsCaptcha.style.display = 'block';
+                // 服务端返回的脱敏手机号（url 字段，如 187********）
+                const smsHint = $('smsPhoneHint');
+                if (smsHint) {
+                  const masked = verifyInfo.data && verifyInfo.data.url;
+                  smsHint.textContent = masked && masked.indexOf('*') > -1 ? `验证码将发送到 ${masked}` : '';
+                }
                 smsCode.value = '';
                 smsCode.focus(); // 自动聚焦到验证码输入框
 
@@ -428,25 +650,305 @@
                   try {
                     // 第三步：将手机验证码提交到服务端校验
                     const verifyResponse = await fetch(
-                      `/verify/user/info?eventid=${loginPromise.ssaCode}&v_type=${v_type}&verifycode=${encodeURIComponent(
+                      `/verify/user/info?eventid=${loginPromise.ssaCode}&v_type=${vt}&verifycode=${encodeURIComponent(
                         code
                       )}&sid=${encodeURIComponent(sid)}&edt=${encodeURIComponent(edt)}`,
                       {
                         method: 'GET',
                       }
                     );
-                    const verifyData = await verifyResponse.json();
-                    console.log('SMS Verification Result:', verifyData);
-                    alert('验证成功');
+                    const verifyRespBody = await verifyResponse.json();
+                    console.log('SMS Verification Result:', verifyRespBody);
+                    if (verifyRespBody.status === 1) {
+                      // 验证成功 → 自动重试登录（官方 SsaDelegate：vde=1 时重试需附带 VerifyData 头）
+                      const retryQuery = `/login?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
+                      const retryResult = await fetch(retryQuery).then(response => response.json());
+                      console.log('重新登录结果:', retryResult);
+                      if (retryResult.status === 1) {
+                        alert('验证成功，登录成功！');
+                      } else if (retryResult.error_code === 20028) {
+                        alert('验证已通过，但登录仍要求验证（新事件：' + (retryResult.ssaCode || '') + '），请重新走一次验证流程');
+                      } else {
+                        alert('验证成功，但登录失败：' + (retryResult.data || retryResult.error_code || '未知错误'));
+                      }
+                    } else {
+                      alert('验证失败：' + (verifyRespBody.error_code || '') + ' ' + (verifyRespBody.data || ''));
+                    }
                   } catch (error) {
                     console.error('SMS Verification request failed:', error);
                     alert('验证码验证请求失败');
                   }
                 };
-              } else {
+              };
+
+              const startThirdVerify = function (vt) {
+                // ===== 微信/QQ 第三方绑定验证流程（v_type=16/24/35 QQ, 18/25/37 微信） =====
+                // 官方 H5（kg-verify-third-open-plat）流程：
+                //   1. 原生 App 调起 QQ/微信授权（getOpenplatInfo, partner=1 QQ / 2 微信）
+                //   2. 回调返回 { openid, access_token, partner, third_appid, third_code }
+                //   3. 拼装 verify_data 凭证串
+                //   4. 调用 /verify/user/info 提交（access_token/third_code 走加密信封，
+                //      openid/third_appid/verify_data 明文）
+                captchaBox.style.display = 'none';
+                smsCaptcha.style.display = 'none';
+                thirdCaptcha.style.display = 'block';
+
+                const isQQ = [16, 24, 35].includes(vt);
+                const partnerLabel = $('thirdPartnerLabel');
+                const openidInput = $('thirdOpenid');
+                const tokenInput = $('thirdToken');
+                const appidInput = $('thirdAppid');
+                const codeGroup = $('thirdCodeGroup');
+                const codeInput = $('thirdCode');
+                const preview = $('thirdPreview');
+
+                partnerLabel.textContent = isQQ ? 'QQ' : '微信';
+                codeGroup.style.display = isQQ ? 'none' : 'block';
+
+                // 展示已绑定账号（extinfo.pid_1=QQ / pid_36=微信 的头像与昵称）
+                const boundEl = $('thirdBoundAccount');
+                const pid = isQQ ? extinfo.pid_1 : extinfo.pid_36;
+                if (boundEl) {
+                  if (pid && (pid.p || pid.n)) {
+                    boundEl.innerHTML =
+                      (pid.p ? `<img class="bound-avatar" src="${pid.p}" onerror="this.style.display='none'" />` : '') +
+                      `<span>将验证${isQQ ? 'QQ' : '微信'}账号：${pid.n || ''}</span>`;
+                    boundEl.style.display = 'flex';
+                  } else {
+                    boundEl.style.display = 'none';
+                  }
+                }
+
+                openidInput.value = '';
+                tokenInput.value = '';
+                appidInput.value = '';
+                codeInput.value = '';
+                openidInput.focus();
+
+                // 按官方 H5 格式拼装 verify_data 凭证串并实时预览
+                const buildVerifyData = () => {
+                  const openid = openidInput.value.trim();
+                  const accessToken = tokenInput.value.trim();
+                  const thirdAppid = appidInput.value.trim();
+                  const thirdCode = codeInput.value.trim();
+                  let vd;
+                  if (isQQ) {
+                    vd = `qq_openid=${openid};qq_token=${accessToken}`;
+                    if (thirdAppid) vd += `;qq_clientid=${thirdAppid}`;
+                  } else {
+                    vd = `wechat_openid=${openid};wechat_token=${accessToken}`;
+                    if (thirdCode) vd += `;wechat_appid=${thirdAppid};wechat_code=${thirdCode}`;
+                  }
+                  preview.textContent = vd;
+                  return vd;
+                };
+                [openidInput, tokenInput, appidInput, codeInput].forEach(function (el) {
+                  el.oninput = buildVerifyData;
+                });
+                buildVerifyData();
+
+                // ===== 扫码获取凭证（复用项目已有扫码授权模块，凭证与绑定账号同源） =====
+                // QQ : /login/qq/qr/create → /login/qq/qr/check?only_credentials=1
+                //      （酷狗官方 App 同款 QQ 授权，扫码确认后直接返回 openid/access_token）
+                // 微信: /login/wx/create → /login/wx/check（405 时返回 wx_code）→ /login/wx/token
+                //      （wx_code 换 openid/access_token，酷狗官方微信应用）
+                const qrBox = $('thirdQrBox');
+                const qrImg = $('thirdQrImg');
+                const qrStatus = $('thirdQrStatus');
+                let qrTimer = null;
+                const stopQr = function () {
+                  if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
+                };
+                const fillCredentials = function (openid, accessToken, thirdAppid) {
+                  openidInput.value = openid || '';
+                  tokenInput.value = accessToken || '';
+                  if (thirdAppid) appidInput.value = thirdAppid;
+                  buildVerifyData();
+                  stopQr();
+                  qrBox.style.display = 'none';
+                };
+
+                $('thirdQrBtn').onclick = async function () {
+                  stopQr();
+                  qrBox.style.display = 'block';
+                  qrImg.style.display = 'none';
+                  qrStatus.textContent = '正在生成二维码…';
+                  try {
+                    if (isQQ) {
+                      // ===== QQ 扫码授权（酷狗官方 App 同款 m_authorize 流程） =====
+                      const created = await fetch('/login/qq/qr/create').then((response) => response.json());
+                      qrImg.src = 'data:image/png;base64,' + created.qrcode;
+                      qrImg.style.display = 'block';
+                      qrStatus.textContent = '请使用手机 QQ 扫码并确认登录';
+                      const payload = {
+                        qrsig: created.qrsig,
+                        ptqrtoken: created.ptqrtoken,
+                        pt_login_sig: created.pt_login_sig,
+                        pt_openlogin_data: created.pt_openlogin_data,
+                        xlogin_url: created.xlogin_url,
+                        cookie: created.cookie,
+                        only_credentials: 1,
+                      };
+                      qrTimer = setInterval(async function () {
+                        try {
+                          const check = await fetch('/login/qq/qr/check?' + new URLSearchParams(payload)).then((response) => response.json());
+                          if (check.status === 'success') {
+                            qrStatus.textContent = '获取凭证成功，已自动填写';
+                            fillCredentials(check.openid, check.access_token, check.third_appid);
+                          } else if (check.status === 'expired') {
+                            qrStatus.textContent = '二维码已失效，请点击按钮重新扫码';
+                            stopQr();
+                          } else if (check.msg) {
+                            qrStatus.textContent = check.msg;
+                          }
+                        } catch (e) { /* 网络抖动，下一轮重试 */ }
+                      }, 2500);
+                    } else {
+                      // ===== 微信扫码授权（酷狗官方微信应用） =====
+                      const created = await fetch('/login/wx/create?timestamp=' + Date.now()).then((response) => response.json());
+                      const b64 = created.qrcode && (created.qrcode.qrcodebase64 || created.qrcode.qrcodeimg);
+                      qrImg.src = b64 ? (b64.indexOf('data:') === 0 ? b64 : 'data:image/jpeg;base64,' + b64) : '';
+                      qrImg.style.display = qrImg.src ? 'block' : 'none';
+                      qrStatus.textContent = '请使用微信扫码并确认登录';
+                      qrTimer = setInterval(async function () {
+                        try {
+                          const check = await fetch('/login/wx/check?timestamp=' + Date.now() + '&uuid=' + created.uuid).then((response) => response.json());
+                          const errcode = Number(check.wx_errcode);
+                          if (check.wx_code) {
+                            // 405 = 已确认，wx_code 换 openid / access_token
+                            qrStatus.textContent = '已确认，正在换取凭证…';
+                            stopQr();
+                            const tokenResp = await fetch('/login/wx/token?code=' + encodeURIComponent(check.wx_code)).then((response) => response.json());
+                            if (tokenResp.data && tokenResp.data.openid) {
+                              qrStatus.textContent = '获取凭证成功，已自动填写';
+                              fillCredentials(tokenResp.data.openid, tokenResp.data.access_token, tokenResp.data.third_appid);
+                            } else {
+                              qrStatus.textContent = '换取凭证失败：' + (tokenResp.msg || '未知错误') + '，请重新扫码';
+                            }
+                          } else if (errcode === 402) {
+                            qrStatus.textContent = '二维码已失效，请点击按钮重新扫码';
+                            stopQr();
+                          } else if (errcode === 403) {
+                            qrStatus.textContent = '已取消登录';
+                            stopQr();
+                          } else if (errcode === 404) {
+                            qrStatus.textContent = '已扫码，请在手机上确认';
+                          }
+                          // 408 = 等待扫码，保持提示不变
+                        } catch (e) { /* 网络抖动，下一轮重试 */ }
+                      }, 2500);
+                    }
+                  } catch (e) {
+                    console.error('扫码获取凭证失败:', e);
+                    qrStatus.textContent = '获取二维码失败，请重试';
+                  }
+                };
+                $('thirdQrCancel').onclick = function () {
+                  stopQr();
+                  qrBox.style.display = 'none';
+                  qrStatus.textContent = '';
+                };
+
+                // 提交第三方验证
+                thirdVerifyBtn.onclick = async function () {
+                  const openid = openidInput.value.trim();
+                  const accessToken = tokenInput.value.trim();
+                  const thirdAppid = appidInput.value.trim();
+                  const thirdCode = codeInput.value.trim();
+                  const vd = buildVerifyData();
+                  // 微信验证填了 third_code 但未填 third_appid 时，不回传自动拼装的
+                  // verify_data（避免产生空 wechat_appid=），交由服务端用内置 appid 拼装
+                  const omitVerifyData = !isQQ && thirdCode && !thirdAppid;
+
+                  if (!openid || !accessToken) {
+                    alert('请填写 openid 与 access_token');
+                    return;
+                  }
+
+                  try {
+                    const query =
+                      `eventid=${encodeURIComponent(loginPromise.ssaCode)}` +
+                      `&v_type=${vt}` +
+                      `&openid=${encodeURIComponent(openid)}` +
+                      `&access_token=${encodeURIComponent(accessToken)}` +
+                      `&third_appid=${encodeURIComponent(thirdAppid)}` +
+                      `&third_code=${encodeURIComponent(thirdCode)}` +
+                      (omitVerifyData ? '' : `&verify_data=${encodeURIComponent(vd)}`) +
+                      `&sessionid=${encodeURIComponent(sessionid || '')}` +
+                      `&sid=${encodeURIComponent(sid)}&edt=${encodeURIComponent(edt)}`;
+                    const verifyResponse = await fetch(`/verify/user/info?${query}`, {
+                      method: 'GET',
+                    });
+                    const resp = await verifyResponse.json();
+                    console.log('第三方验证结果:', resp);
+                    if (resp.status === 1) {
+                      // 验证成功 → 自动重试登录（官方 SsaDelegate：vde=1 时重试需附带 VerifyData 头）
+                      const retryQuery = `/login?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&verify_data=${encodeURIComponent(vd)}&vde=${vde}`;
+                      const retryResult = await fetch(retryQuery).then(response => response.json());
+                      console.log('重新登录结果:', retryResult);
+                      if (retryResult.status === 1) {
+                        alert('验证成功，登录成功！');
+                      } else if (retryResult.error_code === 20028) {
+                        alert('验证已通过，但登录仍要求验证（新事件：' + (retryResult.ssaCode || '') + '），请重新走一次验证流程');
+                      } else {
+                        alert('验证成功，但登录失败：' + (retryResult.data || retryResult.error_code || '未知错误'));
+                      }
+                    } else {
+                      alert('验证失败：' + (resp.error_code || '') + ' ' + (resp.data || ''));
+                    }
+                  } catch (error) {
+                    console.error('第三方验证请求失败:', error);
+                    alert('第三方验证请求失败');
+                  }
+                };
+              };
+
+              // ===== 验证方式分发（与官方 H5 一致：v_type_list 多种方式并存时由用户选择） =====
+              const VERIFY_LABELS = {
+                23: '滑块验证码',
+                32: '手机验证码',
+                16: '验证 QQ',
+                24: '验证 QQ',
+                35: '绑定 QQ',
+                18: '验证微信',
+                25: '验证微信',
+                37: '绑定微信',
+              };
+              const options = (vTypeList.length ? vTypeList : [v_type])
+                .map((t) => ({ type: Number(t), label: VERIFY_LABELS[Number(t)] }))
+                .filter((o) => o.label);
+
+              const startVerify = function (vt) {
+                if (vt === 23) startSliderVerify(vt);
+                else if (vt === 32) startSmsVerify(vt);
+                else startThirdVerify(vt);
+              };
+
+              if (options.length === 0) {
                 // 未知的验证类型
-                console.warn('未知的验证类型:', v_type);
+                console.warn('未知的验证类型:', v_type, vTypeList);
                 alert('未知的验证类型');
+              } else if (options.length === 1) {
+                // 仅一种验证方式：直接进入
+                startVerify(options[0].type);
+              } else {
+                // 多种验证方式（如 [32, 18] = 短信 或 微信验证）：显示选择按钮
+                captchaBox.style.display = 'none';
+                smsCaptcha.style.display = 'none';
+                thirdCaptcha.style.display = 'none';
+                verifyChooser.style.display = 'block';
+                verifyChooser.innerHTML = '<div class="chooser-title">请选择验证方式</div>';
+                options.forEach(function (opt) {
+                  const btn = document.createElement('button');
+                  btn.className = 'verify-btn';
+                  btn.type = 'button';
+                  btn.textContent = opt.label;
+                  btn.onclick = function () {
+                    verifyChooser.style.display = 'none';
+                    startVerify(opt.type);
+                  };
+                  verifyChooser.appendChild(btn);
+                });
               }
             }
           }

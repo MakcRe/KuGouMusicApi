@@ -218,6 +218,9 @@
 189. [`概念版 - AI 免费听（场景取歌）`](#概念版---ai-免费听场景取歌)
 190. [`概念版 - AI 免费听（红心Radio / 小众Radio 取歌）`](#概念版---ai-免费听红心radio--小众radio-取歌)
 191. [`歌曲评论-上传评论图片`](#歌曲评论-上传评论图片)
+192. [`验证码 - 微信/QQ 第三方验证`](#验证码---微信qq-第三方验证)
+193. [`验证码 - 绑定第三方账号`](#验证码---绑定第三方账号)
+194. [`验证码 - 查询第三方账号绑定状态`](#验证码---查询第三方账号绑定状态)
 
 ### 安装
 
@@ -597,6 +600,25 @@ https://long.open.weixin.qq.com/connect/l/qrconnect?f=json&uuid=xxx 该接口直
 
 **调用例子：** `/login/wx/check?timestamp=1691256061923&uuid=xxxxxxxxx`
 
+##### 3. 微信 code 换取授权凭证接口
+
+说明：将 `/login/wx/check` 轮询到 405 状态时返回的 `wx_code` 换取微信授权凭证
+（`openid` / `access_token` / `third_appid`）。换取使用酷狗官方微信应用
+（与官方 App 绑定微信同源，openid 可直接用于微信绑定验证）。
+
+**必选参数：**
+
+`code`：`/login/wx/check` 405 状态返回的 `wx_code`
+
+**接口地址：** `/login/wx/token`
+
+**调用例子：** `/login/wx/token?code=xxxxxxxxx`
+
+> 该凭证可配合 [`/verify/user/info`](#验证码---微信qq-第三方验证)（v_type=18/25/37）使用，
+> 浏览器端 `public\login_captcha.html` 已集成「扫码获取凭证（自动填写）」。
+> QQ 侧同理：`/login/qq/qr/check` 支持传 `only_credentials=1`，
+> 扫码确认后直接返回 `openid` / `access_token` / `third_appid` 而不执行酷狗登录。
+
 #### 7. QQ 扫码登录
 
 说明：QQ 扫码登录涉及 2 个接口，同样是“生成二维码 → 轮询扫码状态 → 换取酷狗登录态”的流程，但 QQ 使用 `qrsig` / `ptqrtoken` / `openid` /
@@ -663,6 +685,12 @@ https://long.open.weixin.qq.com/connect/l/qrconnect?f=json&uuid=xxx 该接口直
 > 1. `m_authorize`（style=qr）→ `xlogin`（获取 pt_login_sig cookie 及 h5sig）→ `ptqrshow`（二维码）
 > 2. 轮询 `ptqrlogin`，需携带 `pt_openlogin_data`（xlogin 完整参数）、`login_sig`、`qrsig` cookie
 > 3. 扫码成功后直接返回 proxy.htm URL（含 openid + access_token），调用 `login_by_openplat` 换取酷狗 token
+
+> 验证重试说明：登录触发 20028 且完成第三方绑定验证（v_type=16/18/24/25 等）后，
+> 重试 `/login` 时请附带 `verify_data`（验证时使用的凭证串）与 `vde` 参数
+> （取自 `/get/verify/info` 响应）。服务端会将其生成为官方 SsaDelegate 同款 `VerifyData` 请求头
+> （`vde=1` 时为 `params=<AES(verify_data)>;pk=<RSA({clienttime_ms,key})>` 加密形式）随登录请求发送。
+> `public\login_captcha.html` 在验证成功后会自动完成该重试。
 
 ### 刷新登录
 
@@ -4043,7 +4071,7 @@ curl -X POST http://127.0.0.1:3000/comment/album/send \
 
 ### 验证码 - 验证验证码格式
 
-说明：通过验证码后通过该请求验证。（目前仅实现了腾讯验证码，其他的没碰到）
+说明：通过验证码后通过该请求验证。（支持腾讯验证码、手机验证码、微信/QQ 第三方绑定验证等）
 
 **必选参数：**
 
@@ -4051,7 +4079,7 @@ curl -X POST http://127.0.0.1:3000/comment/album/send \
 
 `v_type`：`/get/verify/info` 下获取
 
-`verifycode`：通过滑块验证码等获取
+`verifycode`：通过滑块验证码等获取（v_type=23/32 时）
 
 `sid`：通过 wasm 获取，具体可查看 `public\login_captcha.html`
 
@@ -4060,6 +4088,91 @@ curl -X POST http://127.0.0.1:3000/comment/album/send \
 **接口地址：** `/verify/user/info`
 
 **调用例子：** `/verify/user/info?eventid=gz_tx_event_xxx&v_type=xx&verifycode=xxx&sid=xxx&edt=xxx`
+
+### 验证码 - 微信/QQ 第三方验证
+
+说明：当 `/get/verify/info` 返回的 `v_type` 为第三方绑定验证类型时，提交 QQ / 微信授权信息完成验证。
+协议依据官方 H5 安全验证页（h5.kugou.com/apps/verify）与酷狗安卓客户端反编译结果还原。
+
+**v_type 对照表：**
+
+| v_type | 含义 | 说明 |
+|---|---|---|
+| 16 | 登录验证 - 绑定QQ | 登录时要求验证已绑定的 QQ |
+| 17 | 登录验证 - 绑定手机 | 同上（手机号） |
+| 18 | 登录验证 - 绑定微信 | 登录时要求验证已绑定的微信 |
+| 24 | 复验 QQ | 要求重新验证已绑定的 QQ |
+| 25 | 复验微信 | 要求重新验证已绑定的微信 |
+| 35 | 风控 - 绑定QQ | 要求绑定 QQ（建议先调 `/bind/openplat/verify`） |
+| 36 | 风控 - 绑定手机 | 要求绑定手机 |
+| 37 | 风控 - 绑定微信 | 要求绑定微信（建议先调 `/bind/openplat/verify`） |
+
+**必选参数（v_type = 16/18/24/25/35/37 时）：**
+
+`openid`：第三方授权 openid
+
+`access_token`：第三方授权 access_token（自动进入 AES 加密信封）
+
+**可选参数：**
+
+`third_appid`：第三方应用 ID，留空自动使用酷狗内置 appid（来自安装包反编译：
+正式版 QQ `205141` / 微信 `wx79f2c4418704b4f8`；概念版 QQ `101706348` / 微信 `wx72b795aca60ad321`）
+
+`third_code`：微信授权 code（微信验证时可选，自动进入加密信封）
+
+`verify_data`：验证凭证串，留空时按官方 H5 格式自动拼装：
+
+- QQ：`qq_openid=<openid>;qq_token=<access_token>[;qq_clientid=<third_appid>]`
+- 微信：`wechat_openid=<openid>;wechat_token=<access_token>[;wechat_appid=<third_appid>;wechat_code=<third_code>]`
+
+`sessionid`：`/get/verify/info` 返回的验证会话 ID
+
+**接口地址：** `/verify/user/info`
+
+**调用例子：**
+
+`/verify/user/info?eventid=gz_tx_event_xxx&v_type=18&openid=xxx&access_token=xxx&third_code=xxx&sid=xxx&edt=xxx`
+
+浏览器验证可打开 `public\login_captcha.html`（或 `login_captcha_simulate.html`），
+登录触发 20028 后会自动识别第三方验证类型并展示 QQ / 微信凭证表单。
+
+### 验证码 - 绑定第三方账号
+
+说明：对应官方 H5 `bindOpenplat`（updateservice）。当 `v_type` 为 35/37（风控要求绑定第三方）时，
+先调用本接口完成绑定，再调用 `/verify/user/info`（仅需 `eventid` + `v_type`）确认。
+
+**必选参数：**
+
+`partnerid`：`1` = QQ，`36` = 微信（与 `get_verify_info` 返回的 `partnerid_map` 一致）
+
+`openid` / `access_token`：第三方授权凭证
+
+**可选参数：**
+
+`third_appid`：第三方应用 ID
+
+`third_code`：微信授权 code（微信绑定时）
+
+`plat`：`1` = 安卓（默认），`2` = iOS
+
+**接口地址：** `/bind/openplat/verify`
+
+**调用例子：** `/bind/openplat/verify?partnerid=36&openid=xxx&access_token=xxx&third_code=xxx`
+
+### 验证码 - 查询第三方账号绑定状态
+
+说明：对应官方 H5 `checkThirdBind`。当绑定返回 `error_code=30710`（第三方账号已绑定其他酷狗账号）时，
+查询冲突账号信息。
+
+**必选参数：**
+
+`partnerid`：`1` = QQ，`36` = 微信
+
+`openid` / `access_token`：第三方授权凭证
+
+**接口地址：** `/check/third/bind`
+
+**调用例子：** `/check/third/bind?partnerid=1&openid=xxx&access_token=xxx`
 
 ### 听歌识曲
 
