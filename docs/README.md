@@ -221,6 +221,9 @@
 192. [`验证码 - 微信/QQ 第三方验证`](#验证码---微信qq-第三方验证)
 193. [`验证码 - 绑定第三方账号`](#验证码---绑定第三方账号)
 194. [`验证码 - 查询第三方账号绑定状态`](#验证码---查询第三方账号绑定状态)
+195. [`听歌报告 - 月度报告`](#听歌报告---月度报告)
+196. [`听歌报告 - 月度推荐`](#听歌报告---月度推荐)
+197. [`听歌报告 - 年度报告`](#听歌报告---年度报告)
 
 ### 安装
 
@@ -328,6 +331,8 @@ $ set HOST=127.0.0.1 && npm run dev
 !> 文档可能会有缓存 , 如果文档版本和 github 上的版本不一致,请清除缓存再查看
 
 #### 更新记录
+
+26-12-29：新增 `20028 二次验证` 微信/QQ 第三方绑定验证支持：`verify/user/info` 扩展 `v_type` 16/18/24/25/35/37（openid / access_token / third_appid / third_code 走 AES+RSA 加密信封，`verify_data` 凭证串按官方 H5 格式自动拼装）；新增 `验证码 - 绑定第三方账号`（`/bind/openplat/verify`）、`验证码 - 查询第三方账号绑定状态`（`/check/third/bind`，30710 冲突查询）；`login_captcha.html` / `login_captcha_simulate.html` 支持 `v_type_list` 多验证方式选择、微信/QQ 扫码自动获取凭证（新增 `/login/wx/token`；`/login/qq/qr/check` 支持 `only_credentials` 只取凭证不登录）、展示已绑定账号信息与脱敏手机号、验证成功后自动重试登录（`/login` 新增 `verify_data` / `vde` 参数，按官方 SsaDelegate 生成 `VerifyData` 请求头，`vde=1` 时为 `params=<AES>;pk=<RSA>` 加密形式）。新增 `听歌报告` 接口族：`月度报告`（`/user/month/report`，`lstatistics2/v1/month_report`，年度报告 H5 逐月数据源）、`月度推荐`（`/user/month/recommend/sheet`，`inventory2018/v1/user_monthly/get_recommend_song_sheet_v2`，含听歌人群类型）、`年度报告`（`/user/year/report`，`inventory2018/v1/user_year/get_data`，`biz=v2026`，`year_data` 约 100 个字段），均基于官方报告 H5 抓包还原并真实上游验证（需登录）
 
 26-12-13：添加 `概念版智能分类定义`、`概念版智能分类歌曲`、`概念版歌曲封面`、`概念版歌曲扩展信息` 接口（我的收藏 → 智能分类，基于 App `IntelligentFilterDataModel` / `MultiTrackHashCompletionProtocol` 抓包还原；签名已逐条比对真实请求，封面与扩展信息已真实上游验证，分类定义 / 分类歌曲需登录态，带真实账号的成功响应未实测）
 
@@ -4056,6 +4061,47 @@ curl -X POST http://127.0.0.1:3000/comment/album/send \
 **接口地址：** `/play/page/related`
 
 **调用例子：** `/play/page/related?mixsongid=32201262&singerid=5097`、`/play/page/related?album_audio_id=32201262&singer_id=5097`
+
+### 听歌报告 - 月度报告
+
+说明：获取某个月的听歌报告数据（听歌天数、时长、口味、歌手榜、年度关键词等）。
+官方年度报告 H5（activity.kugou.com）即逐月调用本接口汇总年度数据；当月数据需月结后可用。
+来自官方客户端抓包还原（gateway.kugou.com/lstatistics2）。**需要登录（token）。**
+
+**必选参数：**
+
+`month`：月份，`yyyyMM` 格式，如 `202611`
+
+**接口地址：** `/user/month/report`
+
+**调用例子：** `/user/month/report?month=202611&token=xxx&userid=xxx`
+
+### 听歌报告 - 月度推荐
+
+说明：获取某个月的听歌报告推荐歌曲列表与听歌人群类型（如 `type: "white_collar"`）。
+**需要登录（token）。**
+
+**必选参数：**
+
+`ym`：月份，`yyMM` 格式，如 `2611`（注意与月度报告的 `yyyyMM` 不同）
+
+**接口地址：** `/user/month/recommend/sheet`
+
+**调用例子：** `/user/month/recommend/sheet?ym=2611&token=xxx&userid=xxx`
+
+### 听歌报告 - 年度报告
+
+说明：获取年度听歌报告完整数据（`year_data` 约 100 个字段：365 天听歌日历、歌手榜、
+5 年歌手/风格趋势、歌词意象、周/小时画像、城市、季节、创作者数据、听歌人群等）。
+对应官方年度报告 H5 主数据接口（gateway.kugou.com/inventory2018）。**需要登录（token）。**
+
+**可选参数：**
+
+`year`：年份，默认 `2026`（对应 `biz=v2026`，服务端按此返回对应年度报告）
+
+**接口地址：** `/user/year/report`
+
+**调用例子：** `/user/year/report?year=2026&token=xxx&userid=xxx`
 
 ### 验证码 - 获取验证码格式
 

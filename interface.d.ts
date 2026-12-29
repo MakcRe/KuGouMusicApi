@@ -329,6 +329,30 @@ export interface GetVerifyInfoParams extends CommonParams {
   platid?: number;
 }
 
+/** 月度听歌报告参数（官方报告 H5 数据源，逐月调用） */
+export interface UserMonthReportParams extends CommonParams {
+  /** 月份（必选），yyyyMM 格式，如 202611；当月需月结后可用 */
+  month: string;
+  /** 用户 id */
+  userid?: string;
+}
+
+/** 月度推荐歌单参数（含听歌人群类型） */
+export interface UserMonthRecommendSheetParams extends CommonParams {
+  /** 月份（必选），yyMM 格式，如 2611 */
+  ym: string;
+  /** 用户 id */
+  userid?: string;
+}
+
+/** 年度听歌报告参数（官方年度报告 H5 主数据接口） */
+export interface UserYearReportParams extends CommonParams {
+  /** 年份，默认 2026（对应服务端 biz=v2026） */
+  year?: string;
+  /** 用户 id */
+  userid?: string;
+}
+
 /** 提交验证码验证参数 */
 export interface VerifyUserInfoParams extends CommonParams {
   /** 验证事件 ID（必选） */
@@ -2343,6 +2367,24 @@ export function verify_user_info(params: VerifyUserInfoParams): Promise<ApiRespo
  * @route /v1/bind_openplat_verify
  */
 export function bind_openplat_verify(params: BindOpenplatVerifyParams): Promise<ApiResponse>;
+
+/**
+ * 月度/年度听歌报告数据（官方年度报告 H5 逐月调用）
+ * @route /lstatistics2/v1/month_report
+ */
+export function user_month_report(params: UserMonthReportParams): Promise<ApiResponse>;
+
+/**
+ * 听歌报告 · 月度推荐歌单与人群类型
+ * @route /inventory2018/v1/user_monthly/get_recommend_song_sheet_v2
+ */
+export function user_month_recommend_sheet(params: UserMonthRecommendSheetParams): Promise<ApiResponse>;
+
+/**
+ * 年度听歌报告完整数据（year_data：365天日历、歌手榜、5年趋势、歌词意象等）
+ * @route /inventory2018/v1/user_year/get_data
+ */
+export function user_year_report(params: UserYearReportParams): Promise<ApiResponse>;
 
 /**
  * 查询第三方账号绑定状态（绑定冲突 30710 时查询占用账号信息）
