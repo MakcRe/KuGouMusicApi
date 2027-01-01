@@ -16,6 +16,25 @@ module.exports = (params, useAxios) => {
     pk: cryptoRSAEncrypt({ 'clienttime_ms': dateNow, key: encrypt.key }).toUpperCase(),
   };
 
+  // VerifyData 请求头（官方 SsaDelegate.getHeaders 还原）：
+  // 第三方绑定验证（verify_user_info v_type=16/18/24/25 等）成功后重试登录时，
+  // 需将验证凭证附带在原请求上，服务端据此放行（get_verify_info 返回 vde=1 时为加密形式）：
+  //   vde=1 → VerifyData: params=<AES(verify_data)>;pk=<RSA({clienttime_ms, key})>
+  //   vde=0 → VerifyData: <verify_data>
+  const verifyData = params?.verify_data || '';
+  const headers = { 'x-router': 'login.user.kugou.com' };
+  if (verifyData) {
+    const vde = params?.vde === undefined ? 1 : Number(params.vde);
+    if (vde === 1) {
+      const vEncrypt = cryptoAesEncrypt(verifyData);
+      headers['VerifyData'] =
+        'params=' + vEncrypt.str +
+        ';pk=' + cryptoRSAEncrypt({ clienttime_ms: dateNow, key: vEncrypt.key });
+    } else {
+      headers['VerifyData'] = verifyData;
+    }
+  }
+
   return new Promise((resolve, reject) => {
     useAxios({
       url: '/v9/login_by_pwd',
@@ -23,7 +42,7 @@ module.exports = (params, useAxios) => {
       data: dataMap,
       encryptType: 'android',
       cookie: params?.cookie || {},
-      headers: { 'x-router': 'login.user.kugou.com' },
+      headers,
     })
       .then((res) => {
         const { body } = res;

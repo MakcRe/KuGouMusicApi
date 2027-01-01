@@ -160,6 +160,16 @@ module.exports = (params, useAxios) => {
           return;
         }
 
+        // only_credentials=1：仅返回 QQ 授权凭证（openid/access_token/third_appid），
+        // 不执行酷狗登录。供「QQ 绑定验证」（verify_user_info v_type=16/24/35）等
+        // 只需要第三方凭证的场景复用本扫码授权流程。
+        if (params?.only_credentials) {
+          answer.status = 200;
+          answer.body = { status: 'success', openid, access_token, third_appid: clientId };
+          resolve(answer);
+          return;
+        }
+
         const dateNow = Date.now();
         const encrypt = cryptoAesEncrypt({ access_token });
         const pk = cryptoRSAEncrypt({ clienttime_ms: dateNow, key: encrypt.key }).toUpperCase();

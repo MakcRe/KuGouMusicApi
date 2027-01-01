@@ -229,7 +229,11 @@ export interface LoginParams extends CommonParams {
   username: string;
   /** 密码（必选），建议使用 encodeURIComponent 编码或 POST 请求 */
   password: string;
-}
+  /** 验证凭证串（完成第三方绑定验证后重试登录时传入，生成 VerifyData 请求头） */
+  verify_data?: string;
+  /** vde 标记（get_verify_info 返回；1 = 重试时生成加密 VerifyData 头） */
+  vde?: number;
+  }
 
 /** 微信开放接口登录参数 */
 export interface LoginOpenplatParams extends CommonParams {
@@ -325,14 +329,56 @@ export interface GetVerifyInfoParams extends CommonParams {
   platid?: number;
 }
 
+/** 月度听歌报告参数（官方报告 H5 数据源，逐月调用） */
+export interface UserMonthReportParams extends CommonParams {
+  /** 月份（必选），yyyyMM 格式，如 202611；当月需月结后可用 */
+  month: string;
+  /** 用户 id */
+  userid?: string;
+}
+
+/** 月度推荐歌单参数（含听歌人群类型） */
+export interface UserMonthRecommendSheetParams extends CommonParams {
+  /** 月份（必选），yyMM 格式，如 2611 */
+  ym: string;
+  /** 用户 id */
+  userid?: string;
+}
+
+/** 年度听歌报告参数（官方年度报告 H5 主数据接口） */
+export interface UserYearReportParams extends CommonParams {
+  /** 年份，默认 2026（对应服务端 biz=v2026） */
+  year?: string;
+  /** 用户 id */
+  userid?: string;
+}
+
 /** 提交验证码验证参数 */
 export interface VerifyUserInfoParams extends CommonParams {
   /** 验证事件 ID（必选） */
   eventid: string;
-  /** 验证类型：23 = 腾讯验证码，32 = 手机验证码 */
+  /**
+   * 验证类型：
+   * 23 = 腾讯验证码，32 = 手机验证码，
+   * 16 = 绑定QQ验证，18 = 绑定微信验证，
+   * 24 = 复验QQ，25 = 复验微信，
+   * 35 = 风控绑定QQ，37 = 风控绑定微信
+   */
   v_type?: number;
-  /** 验证码数据（必选） */
-  verifycode: string;
+  /** 验证码数据（v_type=23/32 时必选） */
+  verifycode?: string;
+  /** 第三方授权 openid（v_type=16/18/24/25/35/37 时必选） */
+  openid?: string;
+  /** 第三方授权 access_token（第三方验证时必选，走加密信封） */
+  access_token?: string;
+  /** 第三方应用 ID，留空自动使用酷狗内置 appid（QQ: 205141/101706348，微信: wx79f2c4418704b4f8/wx72b795aca60ad321） */
+  third_appid?: string;
+  /** 微信授权 code（微信验证时可选，走加密信封） */
+  third_code?: string;
+  /** verify_data 凭证串，留空时按官方 H5 格式自动拼装 */
+  verify_data?: string;
+  /** 验证会话 ID（get_verify_info 返回） */
+  sessionid?: string;
   /** RSA 加密的 AES 密钥（从 get_verify_info 或 sidedt 获取） */
   sid?: string;
   /** AES 加密的行为数据（从 get_verify_info 或 sidedt 获取） */
@@ -341,6 +387,48 @@ export interface VerifyUserInfoParams extends CommonParams {
   userid?: string;
   /** 平台 id，默认 2 */
   platid?: number;
+}
+
+/** 绑定第三方账号参数（QQ/微信，对应官方 H5 bindOpenplat） */
+export interface BindOpenplatVerifyParams extends CommonParams {
+  /** 合作方 ID：1 = QQ，36 = 微信 */
+  partnerid?: number;
+  /** 第三方授权 openid */
+  openid?: string;
+  /** 第三方授权 access_token */
+  access_token?: string;
+  /** 第三方应用 ID */
+  third_appid?: string;
+  /** 微信授权 code（微信绑定时可选） */
+  third_code?: string;
+  /** 平台：1 = 安卓，2 = iOS */
+  plat?: number;
+  /** 用户 id */
+  userid?: string;
+}
+
+/** 查询第三方账号绑定状态参数（对应官方 H5 checkThirdBind） */
+export interface CheckThirdBindParams extends CommonParams {
+  /** 合作方 ID：1 = QQ，36 = 微信 */
+  partnerid?: number;
+  /** 第三方授权 openid */
+  openid?: string;
+  /** 第三方授权 access_token */
+  access_token?: string;
+  /** 第三方应用 ID */
+  third_appid?: string;
+  /** 微信授权 code（微信时可选） */
+  third_code?: string;
+  /** 平台：1 = 安卓，2 = iOS */
+  plat?: number;
+  /** 用户 id */
+  userid?: string;
+}
+
+/** 微信 code 换取授权凭证参数 */
+export interface LoginWxTokenParams extends CommonParams {
+  /** wx_code（必选，由 /login/wx/check 轮询到 405 状态时返回） */
+  code: string;
 }
 
 /** 获取设备列表参数 */
@@ -2269,16 +2357,54 @@ export function register_dev(params?: RegisterDevParams): Promise<ApiResponse>;
 export function get_verify_info(params: GetVerifyInfoParams): Promise<ApiResponse>;
 
 /**
- * 提交验证码验证（腾讯验证码/手机验证码）
+ * 提交验证码验证（腾讯验证码/手机验证码/微信QQ第三方绑定验证）
  * @route /verifyservice/v4/verify_user_info
  */
 export function verify_user_info(params: VerifyUserInfoParams): Promise<ApiResponse>;
+
+/**
+ * 绑定第三方账号（QQ/微信；v_type=35/37 验证时先调用本接口再调 verify_user_info）
+ * @route /v1/bind_openplat_verify
+ */
+export function bind_openplat_verify(params: BindOpenplatVerifyParams): Promise<ApiResponse>;
+
+/**
+ * 月度/年度听歌报告数据（官方年度报告 H5 逐月调用）
+ * @route /lstatistics2/v1/month_report
+ */
+export function user_month_report(params: UserMonthReportParams): Promise<ApiResponse>;
+
+/**
+ * 听歌报告 · 月度推荐歌单与人群类型
+ * @route /inventory2018/v1/user_monthly/get_recommend_song_sheet_v2
+ */
+export function user_month_recommend_sheet(params: UserMonthRecommendSheetParams): Promise<ApiResponse>;
+
+/**
+ * 年度听歌报告完整数据（year_data：365天日历、歌手榜、5年趋势、歌词意象等）
+ * @route /inventory2018/v1/user_year/get_data
+ */
+export function user_year_report(params: UserYearReportParams): Promise<ApiResponse>;
+
+/**
+ * 查询第三方账号绑定状态（绑定冲突 30710 时查询占用账号信息）
+ * @route /v2/check_third_bind
+ */
+export function check_third_bind(params: CheckThirdBindParams): Promise<ApiResponse>;
 
 /**
  * 生成 sid/edt 并提交验证（内部调用 generateSimulate + verify_user_info）
  * @route /verifyservice/v4/verify_user_info
  */
 export function sidedt(params?: SidedtParams): Promise<ApiResponse>;
+
+/**
+ * 微信 code 换取授权凭证（openid / access_token / third_appid）
+ * 供微信绑定验证（verify_user_info v_type=18/25/37）使用：
+ * /login/wx/create → /login/wx/check（405 返回 wx_code）→ 本接口
+ * @route /sns/oauth2/access_token
+ */
+export function login_wx_token(params: LoginWxTokenParams): Promise<ApiResponse>;
 
 // ============================================================
 //  导出函数 —— 用户信息
